@@ -9,6 +9,10 @@ struct FailingKeychain: KeychainClient {
     func readGenericPassword(service: String, account: String) async throws -> SecretValue? {
         throw KeychainError(status: status)
     }
+
+    func itemExists(service: String, account: String) async throws -> Bool {
+        throw KeychainError(status: status)
+    }
 }
 
 /// A fake secret assembled at run time so no token-like literal sits in the source.

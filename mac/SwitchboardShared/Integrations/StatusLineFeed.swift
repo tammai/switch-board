@@ -1,7 +1,9 @@
 import CryptoKit
 import Foundation
 
-/// Where the statusLine wrapper records `rate_limits` (contract I3.4).
+/// Where the statusLine wrapper records `rate_limits` (contract I3.4, U2.1): the one key the wrapper's installer and
+/// the usage reader share. The wrapper can only hash the bytes Claude ran with, so nothing but trailing slashes is
+/// normalised.
 public enum StatusLineFeed {
     /// The feed file for a config dir; nil or empty means System default (`~/.claude`).
     public static func feedFile(configDirPath: String?, root: FileSystemRoot) -> URL {

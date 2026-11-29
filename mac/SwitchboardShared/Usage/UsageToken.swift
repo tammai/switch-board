@@ -24,3 +24,42 @@ struct UsageToken: Sendable, CustomStringConvertible, CustomDebugStringConvertib
 protocol UsageTokenProvider: Sendable {
     func token(for target: UsageTarget) async -> UsageToken?
 }
+
+/// The endpoint's token from Claude Code's own Keychain item, read only (contract U4.1, P4.4) [verify S1/S3]: the
+/// default item for System default, else the profile's item through every path alias, never the default item.
+struct KeychainUsageTokenProvider: UsageTokenProvider {
+    let keychain: any KeychainClient
+    /// The home folder the `~/…` and `$HOME/…` aliases are spelled against.
+    let home: URL
+    /// The environment `$USER` is read from.
+    let environment: [String: String]
+    let log: AppLog
+
+    init(keychain: any KeychainClient, home: URL, environment: [String: String],
+         log: AppLog = AppLog(category: "usage")) {
+        self.keychain = keychain
+        self.home = home
+        self.environment = environment
+        self.log = log
+    }
+
+    func token(for target: UsageTarget) async -> UsageToken? {
+        do {
+            let secret: SecretValue?
+            if target.accountId == Account.systemId {
+                secret = try await keychain.readGenericPassword(
+                    service: ClaudeKeychainNaming.defaultService,
+                    account: ClaudeKeychainNaming.accountName(environment: environment))
+            } else if let configDir = target.configDir {
+                let lookup = ProfileCredentialLookup(keychain: keychain, home: home, environment: environment)
+                secret = try await lookup.find(configDir: configDir)?.secret
+            } else {
+                secret = nil
+            }
+            return secret.flatMap(UsageToken.claudeCredentials)
+        } catch {
+            log.error("usage token of \(target.accountId) not read: \(error)")
+            return nil
+        }
+    }
+}

@@ -66,6 +66,22 @@ public actor Vault {
         try write(account) { try account.save($0) }
     }
 
+    /// Stores an adopted account and its profile, and first takes the account UUID from each of `releasing` (hidden
+    /// rows of the same login, by id), in one transaction: all of it is stored or none (contract K5.3). A row no
+    /// longer hidden keeps its UUID, so the account is then refused as `duplicateAccount`.
+    func adopt(_ account: Account, profile: CodeProfile, releasing hidden: [Account]) throws {
+        let ids = hidden.map(\.id)
+        try write((account, profile)) { [ids] database in
+            for id in ids {
+                try database.execute(
+                    sql: "UPDATE account SET account_uuid = NULL, updated_at = ? WHERE id = ? AND removed_in_orca = 1",
+                    arguments: [account.updatedAt, id])
+            }
+            try account.save(database)
+            try profile.save(database)
+        }
+    }
+
     // MARK: Profiles and logins
 
     /// Every Claude Code profile.
@@ -121,11 +137,12 @@ public actor Vault {
         }
     }
 
-    /// The newest usage reading of an account.
-    func latestUsage(accountId: String) throws -> UsageSnapshot? {
+    /// The newest usage reading of an account, from `source` when one is named.
+    func latestUsage(accountId: String, source: UsageSource? = nil) throws -> UsageSnapshot? {
         try read { database in
-            try UsageSnapshot.filter(Column("account_id") == accountId)
-                .order(Column("fetched_at").desc, Column("id").desc).fetchOne(database)
+            var request = UsageSnapshot.filter(Column("account_id") == accountId)
+            if let source { request = request.filter(Column("source") == source.rawValue) }
+            return try request.order(Column("fetched_at").desc, Column("id").desc).fetchOne(database)
         }
     }
 
@@ -144,6 +161,15 @@ public actor Vault {
         var redacted = event
         redacted.error = event.error.map(Redaction.redact)
         try write(redacted) { [redacted] in try redacted.insert($0) }
+    }
+
+    /// The newest successful switch on `surface`, however many other events came after it.
+    func newestSucceededSwitch(surface: Surface) throws -> SwitchEvent? {
+        try read { database in
+            try SwitchEvent.filter(Column("surface") == surface.rawValue
+                                   && Column("result") == SwitchResult.succeeded.rawValue)
+                .order(Column("at").desc, Column("id").desc).fetchOne(database)
+        }
     }
 
     /// The newest switches first.

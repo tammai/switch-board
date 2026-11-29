@@ -7,6 +7,9 @@ struct UsageTarget: Sendable, Equatable {
     var configDir: URL?
     /// Seconds between endpoint polls; a reading older than two of these is stale.
     var pollInterval: TimeInterval
+    /// The config dir's text as stored (what `Pointer.write` or Orca gave Claude), when the caller has it; a file URL
+    /// can't carry text that mixes Unicode forms.
+    var configDirPath: String?
 
     /// The Settings interval for an account with or without running sessions, at least one minute (contract U4.2).
     static func pollInterval(settings: AppSettings, sessionsRunning: Bool) -> TimeInterval {

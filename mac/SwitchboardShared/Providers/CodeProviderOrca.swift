@@ -16,6 +16,7 @@ extension CodeProvider {
     }
 
     private func runReconcile(sync: OrcaSync) async -> ReconcileResult {
+        guard await claimOrca(sync) else { return .unchanged }
         guard await repairNow() else { return .readFailed }
         guard let backend = await runningOrca() else { return .orcaNotRunning }
         let list: OrcaAccountList
@@ -53,9 +54,8 @@ extension CodeProvider {
     /// account natively, so Orca never got it.
     private func pendingChange(_ active: ActiveState?) async throws -> Pending? {
         guard let active, active.changedBy != .orca else { return nil }
-        let events = try await vault.recentSwitchEvents(limit: 50)
-        guard let newest = events.first(where: { $0.surface == .code && $0.result == .succeeded }),
-              newest.via == .native, newest.toAccountId == active.accountId,
+        guard let newest = try await vault.newestSucceededSwitch(surface: .code), newest.via == .native,
+              newest.toAccountId == active.accountId,
               let account = try await vault.account(id: active.accountId) else { return nil }
         switch account.owner {
         case .system:
@@ -192,22 +192,6 @@ extension CodeProvider {
         let useOrca = (try? await vault.settings().useOrca) ?? AppSettings().useOrca
         guard let system = try? await vault.account(id: Account.systemId) else { return nil }
         return await resolver.backend(for: system, useOrca: useOrca) as? OrcaBackend
-    }
-
-    func runSync(_ sync: OrcaSync) async -> [OrcaSyncChange] {
-        guard await repairNow() else { return [] }
-        guard let backend = await runningOrca() else { return [] }
-        let changes: [OrcaSyncChange]
-        do {
-            changes = try await sync.sync(using: backend)
-        } catch {
-            log.error("Orca sync: read failed (\(error))")
-            return []
-        }
-        for change in changes {
-            if case .activeChanged(_, let current) = change { publish(await orcaOutcome(current)) }
-        }
-        return changes
     }
 
     /// What observers are told about an Orca selection now driving the pointer.
