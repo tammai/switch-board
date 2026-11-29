@@ -1,3 +1,8 @@
 mac/Switchboard.xcodeproj/
 mac/.build/
 .DS_Store
+.sdlc/.work/
+.sdlc/state/*.json
+.sdlc/state/*.events.jsonl
+.sdlc/state/*.commands/
+.claude/*.local.md

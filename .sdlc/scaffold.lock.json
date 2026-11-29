@@ -136,6 +136,19 @@
       "Bash(make test:*)",
       "Bash(make lint:*)",
       "Bash(make build:*)"
+    ],
+    ".claude/settings.local.json#plugin": [
+      "extraKnownMarketplaces.sdlc",
+      "enabledPlugins.sdlc@sdlc",
+      "enabledPlugins.sdlc-extras@sdlc",
+      "enabledPlugins.sdlc-stepper@sdlc"
+    ],
+    ".gitignore": [
+      ".sdlc/.work/",
+      ".sdlc/state/*.json",
+      ".sdlc/state/*.events.jsonl",
+      ".sdlc/state/*.commands/",
+      ".claude/*.local.md"
     ]
   },
   "migrations": {
@@ -153,7 +166,11 @@
       "rules",
       "guardrails",
       "lint",
-      "allowlist"
+      "allowlist",
+      "enable-plugin",
+      "context-diet",
+      "agents",
+      "gitignore"
     ],
     "complete": false
   },
