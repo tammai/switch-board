@@ -21,3 +21,5 @@ One line per defect: what it looks like, then the severity.
 - An event stream's observer awaits a long step (a restart waiting up to *Max wait*) inside its `for await` loop, so every later event waits and can't join or retarget the work under way. High.
 - A write to a user's file is gated on "not uninstalled" instead of "installed": a needs-attention state (hand edit, unfinished install) gets overwritten. High.
 - A "seen stopped" flag that any non-running check result sets (a timeout, a setting turned off) lets a later step act as if the other app had restarted. Medium.
+- A setting the view model exposes (show titles, a column's visibility) is tested on the model only, and the view never applies it. High.
+- A toggle styled `.plain` (a filter chip) loses its on-state highlight, so the filter looks off while it hides rows; show the state in text too. High.

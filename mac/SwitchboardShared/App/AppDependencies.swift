@@ -18,6 +18,8 @@ public struct AppDependencies: Sendable {
     public var scanner: any ProcessScanner
     public var signaller: any ProcessSignaller
     public var terminals: any TerminalController
+    /// The pasteboard and Finder, for the dashboard's copy and reveal actions.
+    public var workspace: any SessionsWorkspace
     public var notifier: any AppNotifier
     public var loginItem: any LoginItemControlling
     /// Receives already-redacted log lines; nil logs to the system log.
@@ -28,7 +30,7 @@ public struct AppDependencies: Sendable {
                 orcaCandidates: [URL], orcaRunner: any ProcessRunner,
                 makeHTTPClient: @escaping @Sendable (URL?) -> any HTTPClient, clock: any WallClock,
                 scanner: any ProcessScanner, signaller: any ProcessSignaller, terminals: any TerminalController,
-                notifier: any AppNotifier, loginItem: any LoginItemControlling,
+                workspace: any SessionsWorkspace, notifier: any AppNotifier, loginItem: any LoginItemControlling,
                 logSink: (@Sendable (LogLevel, String) -> Void)?, timeZone: TimeZone) {
         self.root = root
         self.environment = environment
@@ -40,6 +42,7 @@ public struct AppDependencies: Sendable {
         self.scanner = scanner
         self.signaller = signaller
         self.terminals = terminals
+        self.workspace = workspace
         self.notifier = notifier
         self.loginItem = loginItem
         self.logSink = logSink
@@ -55,7 +58,8 @@ public struct AppDependencies: Sendable {
             orcaCandidates: BackendResolver.defaultCandidates(root: root), orcaRunner: TerminatingProcessRunner(),
             makeHTTPClient: { ProxyHTTPClient.client(proxy: $0) }, clock: SystemClock(),
             scanner: PSProcessScanner(runner: runner), signaller: POSIXSignaller(),
-            terminals: AppleScriptTerminalController(runner: runner), notifier: notifier, loginItem: loginItem,
+            terminals: AppleScriptTerminalController(runner: runner), workspace: FinderSessionsWorkspace(),
+            notifier: notifier, loginItem: loginItem,
             logSink: nil, timeZone: .current)
     }
 

@@ -85,8 +85,9 @@ struct AppHarnessOnExistingOrca {
             root: home.root, environment: ["USER": "someone"], keychain: FakeKeychain(),
             orcaCandidates: [orca.executable], orcaRunner: TerminatingProcessRunner(),
             makeHTTPClient: { _ in FakeHTTPClient() }, clock: FakeClock(), scanner: FakeScanner(),
-            signaller: FakeSignaller(clock: FakeClock()), terminals: FakeTerminals(), notifier: RecordingNotifier(),
-            loginItem: FakeLoginItem(), logSink: { _, _ in }, timeZone: TimeZone(identifier: "UTC")!)
+            signaller: FakeSignaller(clock: FakeClock()), terminals: FakeTerminals(), workspace: FakeWorkspace(),
+            notifier: RecordingNotifier(), loginItem: FakeLoginItem(), logSink: { _, _ in },
+            timeZone: TimeZone(identifier: "UTC")!)
         model = AppModel(dependencies: dependencies)
     }
 }
