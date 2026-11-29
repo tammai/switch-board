@@ -15,22 +15,40 @@ final class LockedBox<Value>: @unchecked Sendable {
     func mutate(_ body: (inout Value) -> Void) { lock.withLock { body(&stored) } }
 }
 
-/// In-memory Keychain: returns seeded secrets for an exact service + account and records every lookup.
+/// In-memory Keychain: answers seeded items for an exact service + account and records every lookup.
 final class FakeKeychain: KeychainClient, @unchecked Sendable {
     private let items: LockedBox<[String: Data]> = LockedBox([:])
     private let lookups: LockedBox<[(service: String, account: String)]> = LockedBox([])
+    private let secretReads: LockedBox<[(service: String, account: String)]> = LockedBox([])
+    private let failure: LockedBox<Int32?> = LockedBox(nil)
 
     /// Seeds an item, as if Claude Code had stored it.
     func seed(service: String, account: String, data: Data) {
         items.mutate { $0[Self.key(service, account)] = data }
     }
 
-    /// Every (service, account) asked for, in order.
+    /// Makes every later lookup throw a Keychain error with `status`.
+    func fail(with status: Int32) {
+        failure.mutate { $0 = status }
+    }
+
+    /// Every (service, account) asked for, by data read or existence query, in order.
     var recordedLookups: [(service: String, account: String)] { lookups.value }
+
+    /// Only the lookups that returned secret data.
+    var recordedSecretReads: [(service: String, account: String)] { secretReads.value }
 
     func readGenericPassword(service: String, account: String) async throws -> SecretValue? {
         lookups.mutate { $0.append((service, account)) }
+        secretReads.mutate { $0.append((service, account)) }
+        if let status = failure.value { throw KeychainError(status: status) }
         return items.value[Self.key(service, account)].map(SecretValue.init)
+    }
+
+    func itemExists(service: String, account: String) async throws -> Bool {
+        lookups.mutate { $0.append((service, account)) }
+        if let status = failure.value { throw KeychainError(status: status) }
+        return items.value[Self.key(service, account)] != nil
     }
 
     private static func key(_ service: String, _ account: String) -> String { service + "\u{0}" + account }

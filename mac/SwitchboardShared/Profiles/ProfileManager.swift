@@ -47,10 +47,20 @@ actor ProfileManager {
 
     /// `missing`, `ok` (identity and credentials) or `needs_sign_in`; a Keychain error is thrown.
     func status(configDir: URL) async throws -> ProfileStatus {
+        try await status(configDir: configDir) { _ in true }
+    }
+
+    /// As `status(configDir:)`, and `needs_sign_in` when another login than `account`'s is signed in (contract K5.2).
+    func status(of account: Account, configDir: URL) async throws -> ProfileStatus {
+        try await status(configDir: configDir) { Self.isLogin(of: account, $0) }
+    }
+
+    private func status(configDir: URL, accepts: (ProfileIdentity) -> Bool) async throws -> ProfileStatus {
         var info = stat()
         guard stat(configDir.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return .missing }
-        guard case .signedIn = ProfileIdentityReader.read(configDir: configDir) else { return .needsSignIn }
-        return try await credentials.find(configDir: configDir) == nil ? .needsSignIn : .ready
+        guard case .signedIn(let identity) = ProfileIdentityReader.read(configDir: configDir), accepts(identity)
+        else { return .needsSignIn }
+        return try await credentials.existingService(configDir: configDir) == nil ? .needsSignIn : .ready
     }
 
     /// Stores the account signed in to `accountId`'s managed profile, and the profile; refuses before any write.
@@ -83,14 +93,16 @@ actor ProfileManager {
             }
             orphan = sameId
         }
-        if let existing = accounts.first(where: { $0.id != sameId?.id && Self.isSameLogin($0, identity) }) {
+        // A login removed in Orca is history only; it never blocks adding the same login natively (contract K5.3).
+        let sameLogin = accounts.filter { $0.id != sameId?.id && Self.isSameLogin($0, identity) }
+        if let existing = sameLogin.first(where: { !$0.removedInOrca }) {
             throw ProfileError.duplicate(existingAccountId: existing.id)
         }
         let homeKey = Self.pathKey(home.path)
         if let user = try await vault.codeProfiles().first(where: { Self.pathKey($0.configDir) == homeKey }) {
             throw ProfileError.configDirInUse(accountId: user.accountId)
         }
-        guard try await credentials.find(configDir: home) != nil else { throw ProfileError.notSignedIn }
+        guard try await credentials.existingService(configDir: home) != nil else { throw ProfileError.notSignedIn }
 
         let now = clock.now()
         var account = orphan ?? Account(
@@ -103,6 +115,12 @@ actor ProfileManager {
         account.orgUuid = identity.orgUuid
         account.orgName = identity.orgName
         account.updatedAt = now
+        // The store keeps one account per account UUID + organisation, so the hidden row gives its UUID up first.
+        for var hidden in sameLogin {
+            hidden.accountUuid = nil
+            hidden.updatedAt = now
+            try await vault.save(hidden)
+        }
         try await vault.save(account)
         try await vault.save(CodeProfile(
             accountId: accountId, configDir: home.path,
@@ -114,6 +132,15 @@ actor ProfileManager {
     /// Same account UUID and organisation, with no organisation as one value (the Vault's rule C1.4).
     private static func isSameLogin(_ account: Account, _ identity: ProfileIdentity) -> Bool {
         account.accountUuid == identity.accountUuid && (account.orgUuid ?? "") == (identity.orgUuid ?? "")
+    }
+
+    /// Whether `identity` is `account`'s login: by account UUID when stored, else (Orca gives none) by email.
+    private static func isLogin(of account: Account, _ identity: ProfileIdentity) -> Bool {
+        if account.accountUuid != nil { return isSameLogin(account, identity) }
+        // Nothing to compare against: never `ok` on a guess.
+        guard let email = account.email else { return false }
+        guard email.lowercased() == identity.email?.lowercased() else { return false }
+        return account.orgUuid == nil || account.orgUuid == identity.orgUuid
     }
 
     /// One spelling per folder: realpath (which returns the on-disk case) when it exists, no trailing slash, NFC.

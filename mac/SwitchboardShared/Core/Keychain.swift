@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 /// A Keychain secret; prints as `<redacted>` and can't be encoded, so it never reaches a log or the store.
@@ -23,6 +24,15 @@ public struct SecretValue: Sendable, CustomStringConvertible, CustomDebugStringC
 public protocol KeychainClient: Sendable {
     /// The generic-password item for exactly this service and account, or nil if there is none.
     func readGenericPassword(service: String, account: String) async throws -> SecretValue?
+    /// Whether that item exists, without returning its secret (no access prompt for the real Keychain).
+    func itemExists(service: String, account: String) async throws -> Bool
+}
+
+extension KeychainClient {
+    /// For clients that can only read; `SystemKeychainClient` answers without reading the secret.
+    public func itemExists(service: String, account: String) async throws -> Bool {
+        try await readGenericPassword(service: service, account: account) != nil
+    }
 }
 
 /// A Keychain error other than "not found".
@@ -35,6 +45,29 @@ public struct KeychainError: Error, Equatable {
 public struct SystemKeychainClient: KeychainClient {
     /// The login Keychain of the current user.
     public init() {}
+
+    public func itemExists(service: String, account: String) async throws -> Bool {
+        let status = SecItemCopyMatching(Self.existenceQuery(service: service, account: account) as CFDictionary, nil)
+        switch status {
+        case errSecSuccess: return true
+        case errSecItemNotFound: return false
+        default: throw KeychainError(status: status)
+        }
+    }
+
+    /// Asks for no data, attributes or reference, and forbids any prompt: a locked Keychain fails with
+    /// `errSecInteractionNotAllowed`, reported as an error, never as "signed out" **[verify S1]**.
+    static func existenceQuery(service: String, account: String) -> [String: Any] {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        return [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+            kSecUseAuthenticationContext as String: context
+        ]
+    }
 
     public func readGenericPassword(service: String, account: String) async throws -> SecretValue? {
         let query: [String: Any] = [
