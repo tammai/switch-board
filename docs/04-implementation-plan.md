@@ -236,6 +236,13 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   S11); a scan-only session has no account. F9 shows those cells empty with the hint SPEC §4f gives, and may add
   git branch from `cwd` through `ProcessRunner` if it stays small. F8 formats the switch and *Ask* notifications
   from `SessionSwitchReport` and wires registry and restarter into the switch flow.
+- **F10** record is `docs/sdlc/changes/2026-11-29-l-wiring-hardening.md`. The usage reader is now
+  `StatusLineUsageProvider`; the feed key has one owner. Usage runs the full source order through
+  `OrcaUsageProvider`, the statusLine provider, the endpoint poller and `KeychainUsageTokenProvider`.
+  `OrcaSync` is claimed by its `CodeProvider`: after the claim its `sync`/`poll`/`trigger` refuse.
+  **Left for F8:** fill `UsageTarget.configDirPath` from `CodeProfile.configDir`; add `CodeProvider.triggerOrcaSync`
+  (there is no trigger path once the sync is claimed, ticket CR-6); without a token a Keychain read happens on
+  every refresh (CR-8), so cache "no token" for the refresh interval.
 - **Lesson from wave 2:** two features each defined the statusLine feed (same file name, same type name, slightly
   different hashing), and the branch stopped building when both were merged. Before you add a type or a file, grep
   the tree for the name; before you define a format another feature reads or writes, look for it in `contract/`.

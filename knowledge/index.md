@@ -20,6 +20,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 ## Gotchas
 - [gotchas/resolving-symlinks-is-not-realpath.md](gotchas/resolving-symlinks-is-not-realpath.md) — Foundation strips /private; compare paths with realpath(3)
 
+- [gotchas/foundation-decomposes-non-ascii-paths.md](gotchas/foundation-decomposes-non-ascii-paths.md) — file URLs and Process env return NFD text
 - [gotchas/shell-script-traps.md](gotchas/shell-script-traps.md) — fish string output and sh closed-stdin traps in hook scripts
 
 ## Runbooks

@@ -16,3 +16,5 @@ One line per defect: what it looks like, then the severity.
 - A process is classified by a denylist of names; anything unlisted becomes actionable. Use an allowlist and fail to unknown. High.
 - A destructive action (stop, delete) runs before checking that its follow-up (relaunch) can succeed. Medium.
 - The last re-check before a destructive action tests only freshness (idle, pid), not the safety rules. Medium.
+- A wrapper delegate that forwards every selector it doesn't handle hands the caller every decision it meant to keep (redirects, trust); forward an allowlist. High.
+- A transaction that saves whole rows read before earlier awaits undoes concurrent updates; write only the changed column, conditionally. Medium.
