@@ -174,7 +174,7 @@ public struct MenuBarIconState: Sendable, Equatable {
         let pct = usage?.fiveHourPct.map { min(max($0, 0), 100) }
         return MenuBarIconState(initials: initials, ringFraction: pct.map { $0 / 100 },
                                 isCritical: (pct ?? 0) >= 85,
-                                needsYouCount: sessions.filter { $0.state == .needsYou }.count)
+                                needsYouCount: SessionsDashboard.needsYouCount(sessions))
     }
 }
 
@@ -192,44 +192,6 @@ public struct ActivityRow: Sendable, Identifiable, Equatable {
         if event.result == .failed { text += " · failed: " + (event.error ?? "unknown error") }
         return ActivityRow(id: event.id, text: text, succeeded: event.result != .failed,
                            time: TimeText.clock(event.occurredAt, timeZone: timeZone))
-    }
-}
-
-/// One row of the Sessions tab until F9's dashboard replaces it.
-public struct SessionRow: Sendable, Identifiable, Equatable {
-    public var id: String
-    public var folder: String
-    public var accountLabel: String
-    public var state: SessionState
-    public var stateText: String
-    public var placeText: String
-
-    static func make(_ session: RunningSession, labels: [String: String]) -> SessionRow {
-        let folder = session.cwd.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Unknown folder"
-        let account = session.accountId.flatMap { labels[$0] } ?? "Unknown account"
-        return SessionRow(id: session.id, folder: folder, accountLabel: account, state: session.state,
-                          stateText: text(session.state), placeText: text(session.place))
-    }
-
-    private static func text(_ state: SessionState) -> String {
-        switch state {
-        case .working: "Working"
-        case .idle: "Idle"
-        case .needsYou: "Needs you"
-        case .endedUnexpectedly: "Ended unexpectedly"
-        case .unknown: "Unknown"
-        }
-    }
-
-    private static func text(_ place: SessionPlace) -> String {
-        switch place {
-        case .terminal: "Terminal"
-        case .iterm: "iTerm2"
-        case .vscode: "VS Code"
-        case .orca: "Orca"
-        case .other: "Other"
-        case .unknown: "Unknown"
-        }
     }
 }
 

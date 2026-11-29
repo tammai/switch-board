@@ -47,6 +47,7 @@ final class AppHarness {
     let scanner = FakeScanner()
     let signaller: FakeSignaller
     let terminals = FakeTerminals()
+    let workspace = FakeWorkspace()
     let logs = LogSink()
     let orca: FakeOrca?
     let model: AppModel
@@ -68,7 +69,8 @@ final class AppHarness {
         let dependencies = AppDependencies(
             root: home.root, environment: ["USER": "someone"], keychain: keychain, orcaCandidates: candidates,
             orcaRunner: TerminatingProcessRunner(), makeHTTPClient: { _ in http }, clock: clock, scanner: scanner,
-            signaller: signaller, terminals: terminals, notifier: notifier, loginItem: loginItem,
+            signaller: signaller, terminals: terminals, workspace: workspace, notifier: notifier,
+            loginItem: loginItem,
             logSink: { [logs] level, text in logs.log.info("\(level) \(text)") },
             timeZone: TimeZone(identifier: "UTC")!)
         model = AppModel(dependencies: dependencies)

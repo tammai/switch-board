@@ -38,7 +38,10 @@ struct PopoverView: View {
         case .ready:
             switch model.tab {
             case .accounts: AccountsView(model: model)
-            case .sessions: RunningSessionsListView(sessions: model.sessions)
+            case .sessions:
+                SessionsTabView(dashboard: model.sessionsDashboard) {
+                    SessionsPanelController.shared.show(model: model)
+                }
             case .usage: UsageView(summaries: model.usage)
             case .activity: ActivityView(rows: model.activity)
             case .settings: SettingsView(model: model)

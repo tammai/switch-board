@@ -33,7 +33,8 @@ public final class AppModel {
     public var tab = PopoverTab.accounts
     public internal(set) var launchState = LaunchState.starting
     public internal(set) var accounts: [AccountRow] = []
-    public internal(set) var sessions: [SessionRow] = []
+    /// The Sessions tab and panel (contract D1–D6).
+    public let sessionsDashboard: SessionsDashboard
     public internal(set) var usage: [UsageSummary] = []
     public internal(set) var activity: [ActivityRow] = []
     public internal(set) var settings = AppSettings()
@@ -56,6 +57,8 @@ public final class AppModel {
     private(set) var services: AppServices?
     var loops: [Task<Void, Never>] = []
     var runningSessions: [RunningSession] = []
+    /// Listed accounts as the dashboard offers them as move targets.
+    var dashboardAccounts: [DashboardAccount] = []
     /// Labels of every account, hidden ones too, for Activity and notifications.
     var labels: [String: String] = [:]
     var activeAccountId = Account.systemId
@@ -87,6 +90,7 @@ public final class AppModel {
     public init(dependencies: AppDependencies) {
         deps = dependencies
         log = dependencies.log("app")
+        sessionsDashboard = SessionsDashboard(workspace: dependencies.workspace, timeZone: dependencies.timeZone)
     }
 
     /// The app on the real machine.
@@ -109,6 +113,7 @@ public final class AppModel {
             return
         }
         self.services = services
+        sessionsDashboard.connect(actions: services.actions, restarter: services.restarter)
         settings = (try? await services.vault.settings()) ?? AppSettings()
         await services.provider.repairPointer()
         await tickOrca()
@@ -176,16 +181,20 @@ public final class AppModel {
         var summaries: [UsageSummary] = []
         var activeUsage: UsageSnapshot?
         var newest: Date?
+        var dashboard: [DashboardAccount] = []
         for account in listed {
             let profile = account.id == Account.systemId ? nil : try? await vault.codeProfile(accountId: account.id)
             let usage = await shownUsage(account.id, vault: vault, now: now)
             if account.id == activeAccountId { activeUsage = usage }
+            dashboard.append(DashboardAccount.make(account, profile: profile))
             if let fetched = usage?.fetchedAt, usage?.status != .unknown { newest = max(newest ?? fetched, fetched) }
             rows.append(AccountRow.make(account: account, profileStatus: profile?.status, usage: usage,
                                         isActive: account.id == activeAccountId, now: now, timeZone: deps.timeZone))
             summaries.append(await summary(account, usage: usage, vault: vault, now: now))
         }
         accounts = rows
+        dashboardAccounts = dashboard
+        refreshDashboard()
         usage = summaries
         dataAge = newest.map { "Updated " + TimeText.clock($0, timeZone: deps.timeZone) }
         let events = (try? await vault.recentSwitchEvents(limit: 20)) ?? []
@@ -259,6 +268,7 @@ extension AppModel {
         guard let services else { return }
         let before = settings
         change(&settings)
+        refreshDashboard()
         if settings.useOrca != before.useOrca {
             orcaReconciled = false
             orcaGeneration += 1

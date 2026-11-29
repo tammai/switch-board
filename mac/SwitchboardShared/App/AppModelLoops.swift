@@ -135,8 +135,13 @@ extension AppModel {
 
     func apply(sessions rows: [RunningSession]) {
         runningSessions = rows
-        sessions = rows.map { SessionRow.make($0, labels: labels) }
-        menuBarIcon.needsYouCount = rows.filter { $0.state == .needsYou }.count
+        refreshDashboard()
+        menuBarIcon.needsYouCount = sessionsDashboard.needsYouCount
+    }
+
+    func refreshDashboard() {
+        sessionsDashboard.update(sessions: runningSessions, accounts: dashboardAccounts, labels: labels,
+                                 settings: settings)
     }
 
     static func text(_ state: OrcaState) -> String {
