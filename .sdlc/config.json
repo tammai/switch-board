@@ -40,5 +40,6 @@
       "mac/**/*{Keychain,Credential,Token,Secret}*"
     ]
   },
-  "prd": "docs/SPEC.md"
+  "prd": "docs/SPEC.md",
+  "design": "builtin"
 }
