@@ -68,3 +68,11 @@ struct PopoverView: View {
         }
     }
 }
+
+extension View {
+    /// Scroll content keeps the popover's inset while the scroller sits on the window's edge.
+    func popoverScrollEdge() -> some View {
+        contentMargins(.horizontal, 14, for: .scrollContent)
+            .padding(.horizontal, -14)
+    }
+}

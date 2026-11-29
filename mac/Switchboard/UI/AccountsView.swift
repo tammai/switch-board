@@ -18,6 +18,7 @@ struct AccountsView: View {
                     }
                 }
             }
+            .popoverScrollEdge()
             if let message = model.message {
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }

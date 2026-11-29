@@ -68,6 +68,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .popoverScrollEdge()
         .toggleStyle(TrailingSwitch())
     }
 
