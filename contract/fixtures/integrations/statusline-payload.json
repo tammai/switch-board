@@ -1,0 +1,14 @@
+{
+  "session_id": "8f2c1d3e-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/example/.claude/projects/-Users-example-code-app/8f2c1d3e-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/example/code/app",
+  "model": { "id": "claude-opus-example", "display_name": "Opus" },
+  "workspace": { "current_dir": "/Users/example/code/app", "project_dir": "/Users/example/code/app" },
+  "version": "2.1.80",
+  "output_style": { "name": "default" },
+  "cost": { "total_cost_usd": 0.42, "total_duration_ms": 61000 },
+  "rate_limits": {
+    "five_hour": { "used_percentage": 12.5, "resets_at": 1764403600 },
+    "seven_day": { "used_percentage": 41, "resets_at": 1764900000 }
+  }
+}
