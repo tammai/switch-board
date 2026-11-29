@@ -197,10 +197,14 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   `VSCodeEnvIntegration` (`apply(_ target: PointerTarget)`, which a Code switch calls), `StatusLineFeedIntegration`,
   `SessionHooksIntegration`, `StatusLineFeed.feedFile(configDirPath:root:)`. The session file format F7 reads is
   contract I4.4. The fish function has never run (fish is not installed here; its tests are skipped).
-- **Tickets handed to F6:** (a) add an attributes-only existence query to `KeychainClient` (real client: no
-  `kSecReturnData`, so no Keychain prompt) and use it in `ProfileCredentialLookup`'s existence check; this edit to
-  F1's and F2's files is authorised. (b) Profile status should compare the signed-in login with the stored account.
-  (c) A login removed in Orca must not block a native re-add of the same account.
+- **F6** contract is `contract/code-provider.md` (K1–K6); API in `docs/sdlc/changes/` (the code-provider change):
+  `CodeProvider` (switch, `outcomes()` stream of switch results, `repairPointer()`, `reconcileWithOrca(sync:)`,
+  `syncOrca`/`pollOrca`), `AddAccountFlow`, `KeychainClient.itemExists` (attributes only, no prompt).
+  **Rules for F8's composition root:** call `repairPointer()` on launch; when Orca is seen running call
+  `reconcileWithOrca(sync:)` before polling and retry it while it returns `.readFailed`; poll Orca only through
+  `CodeProvider.syncOrca`/`pollOrca`, never `OrcaSync.poll`/`trigger`/`sync` directly, so the pointer and the
+  active state have one owner; connect `CodeProvider.outcomes()` to F5's `VSCodeEnvIntegration.apply`, to the
+  *On switch* handling in F7, and to notifications.
 - `docs/sdlc/recurring-defects.md` lists defects reviews found before; check your code against it as you write.
 
 ## 5. After this run (Tam)
