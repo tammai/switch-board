@@ -93,6 +93,7 @@ inline in this session (Worker rule 2: no helpers)
 - 2026-11-29 mac/SwitchboardTests/App/AppReviewR1Tests.swift What: failing tests for review round 1 (H1, H2, H3, M1-M5, S-1, UI-6). Why: fix-round tests come first. Effect: one new test file.
 - 2026-11-30 mac/SwitchboardTests/App/AppReviewR2Tests.swift What: failing tests for review round 2 (H-1 both cases, L1, L6, M-1 ordered session reads). Why: fix-round tests come first. Effect: one new test file.
 - 2026-11-30 Public Surface What: also public, for the app target (which sees only public API): LaunchState, PopoverTab, AccountRow, UsageBar, UsageLevel, AccountTint, MenuBarIconState, ActivityRow, SessionRow, UsageSummary, IntegrationToggle, NotificationAction, AppNotification, AppSettings.usageEndpoint and AppModel's public methods. Why: code review r1 M10. Effect: none in behaviour.
+- 2026-11-30 test-change mac/SwitchboardTests/App/LaunchSafetyTests.swift What: long lines wrapped and the harness gained the dashboard's dependencies; no assertion removed. Why: F9 commit 210ad7b hooked the Sessions dashboard into AppModel (recorded in F9's own state, line 72). Effect: launch safety still asserted; recorded at merge by the coordinator.
 
 ## Open questions
 -
