@@ -12,3 +12,7 @@ One line per defect: what it looks like, then the severity.
 - An owned file is written through a symlink found in its place. High.
 - An uninstall removes empty containers the user already had. Medium.
 - Two features built in parallel each define the same type or file format; each passes alone and the merge breaks the build or the two disagree at runtime. High.
+- Text typed into a terminal is quoted for sh only; fish reads `\'` and `\\` inside single quotes, so a backslash breaks out. High.
+- A process is classified by a denylist of names; anything unlisted becomes actionable. Use an allowlist and fail to unknown. High.
+- A destructive action (stop, delete) runs before checking that its follow-up (relaunch) can succeed. Medium.
+- The last re-check before a destructive action tests only freshness (idle, pid), not the safety rules. Medium.

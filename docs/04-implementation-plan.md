@@ -227,6 +227,15 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   `UsageProvider`, `UsageTokenProvider`, `UsageMonitor` (`refresh`), the statusLine feed reader, the endpoint
   poller, threshold events. Redirects are never followed; `Retry-After` is honoured up to 24 h. F8 schedules
   `UsageMonitor.refresh` and must coalesce refreshes.
+- **F7** contract is `contract/sessions.md` (SR1–SR4); API in `docs/sdlc/changes/2026-11-29-l-sessions.md`:
+  `SessionRegistry` actor (`updates(every:)` stream of `RunningSession` rows), `RestartPlanner`,
+  `SessionRestarter` (On switch, Ask answers, per-session move with the target config dir as a parameter,
+  `SessionSwitchReport`), `SessionActions` (stop, focus, copy resume command), `ResumeCommand`, and
+  `ProcessScanner`/`ProcessSignaller`/`TerminalController` in `Platform/`. **Not built, and F9 must handle their
+  absence:** session title, git branch / worktree, model / context / cost (they need per-session statusLine data,
+  S11); a scan-only session has no account. F9 shows those cells empty with the hint SPEC §4f gives, and may add
+  git branch from `cwd` through `ProcessRunner` if it stays small. F8 formats the switch and *Ask* notifications
+  from `SessionSwitchReport` and wires registry and restarter into the switch flow.
 - **Lesson from wave 2:** two features each defined the statusLine feed (same file name, same type name, slightly
   different hashing), and the branch stopped building when both were merged. Before you add a type or a file, grep
   the tree for the name; before you define a format another feature reads or writes, look for it in `contract/`.
