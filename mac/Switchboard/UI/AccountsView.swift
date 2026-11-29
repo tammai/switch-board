@@ -18,6 +18,7 @@ struct AccountsView: View {
                     }
                 }
             }
+            .popoverScrollEdge()
             if let message = model.message {
                 Text(message).font(.caption).foregroundStyle(.secondary)
             }
@@ -101,10 +102,11 @@ struct AccountRowView: View {
                     ProgressView().controlSize(.small)
                 } else {
                     Button(action: switchCode) {
-                        Label("Switch Code", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Switch Code to \(row.label)", systemImage: "arrow.triangle.2.circlepath")
+                            .labelStyle(.iconOnly)
                     }
                     .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .help("Switch Code to \(row.label)")
                     .disabled(!row.canSwitch || switching != nil)
                 }
             }

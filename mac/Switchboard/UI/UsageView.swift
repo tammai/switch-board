@@ -39,6 +39,7 @@ struct UsageView: View {
                     }
                 }
             }
+            .popoverScrollEdge()
         }
     }
 }

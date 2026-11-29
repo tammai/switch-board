@@ -24,6 +24,7 @@ struct ActivityView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .popoverScrollEdge()
         }
     }
 }
