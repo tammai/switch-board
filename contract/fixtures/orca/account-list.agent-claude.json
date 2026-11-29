@@ -1,0 +1,45 @@
+{
+  "id": "00000000-0000-4000-8000-000000000007",
+  "ok": true,
+  "result": {
+    "accounts": [
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "email": "user2@example.com",
+        "managedAuthRuntime": "host",
+        "wslDistro": null,
+        "authMethod": "subscription-oauth",
+        "organizationUuid": "00000000-0000-4000-8000-000000000005",
+        "organizationName": "Example Org 1",
+        "createdAt": 1795608254433,
+        "updatedAt": 1795654933368,
+        "lastAuthenticatedAt": 1795654933368,
+        "home": "/Users/fakeuser/Library/Application Support/orca/claude-profiles/00000000-0000-4000-8000-000000000003/home"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "email": "user1@example.com",
+        "managedAuthRuntime": "host",
+        "wslDistro": null,
+        "authMethod": "subscription-oauth",
+        "organizationUuid": "00000000-0000-4000-8000-000000000004",
+        "organizationName": "Example Org 2",
+        "createdAt": 1795603245597,
+        "updatedAt": 1795603245597,
+        "lastAuthenticatedAt": 1795603245597,
+        "home": "/Users/fakeuser/Library/Application Support/orca/claude-profiles/00000000-0000-4000-8000-000000000002/home"
+      }
+    ],
+    "activeAccountId": null,
+    "activeAccountIdsByRuntime": {
+      "host": null,
+      "wsl": {}
+    },
+    "systemDefaultHome": "/Users/fakeuser/.claude",
+    "systemDefaultEmail": "user1@example.com",
+    "systemDefaultOrganizationUuid": "00000000-0000-4000-8000-000000000004"
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000001"
+  }
+}

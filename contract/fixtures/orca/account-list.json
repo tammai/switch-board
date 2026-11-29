@@ -1,0 +1,163 @@
+{
+  "id": "00000000-0000-4000-8000-000000000006",
+  "ok": true,
+  "result": {
+    "claude": {
+      "accounts": [
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "email": "user2@example.com",
+          "managedAuthRuntime": "host",
+          "wslDistro": null,
+          "authMethod": "subscription-oauth",
+          "organizationUuid": "00000000-0000-4000-8000-000000000005",
+          "organizationName": "Example Org 1",
+          "createdAt": 1795608254433,
+          "updatedAt": 1795654933368,
+          "lastAuthenticatedAt": 1795654933368,
+          "home": "/Users/fakeuser/Library/Application Support/orca/claude-profiles/00000000-0000-4000-8000-000000000003/home"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "email": "user1@example.com",
+          "managedAuthRuntime": "host",
+          "wslDistro": null,
+          "authMethod": "subscription-oauth",
+          "organizationUuid": "00000000-0000-4000-8000-000000000004",
+          "organizationName": "Example Org 2",
+          "createdAt": 1795603245597,
+          "updatedAt": 1795603245597,
+          "lastAuthenticatedAt": 1795603245597,
+          "home": "/Users/fakeuser/Library/Application Support/orca/claude-profiles/00000000-0000-4000-8000-000000000002/home"
+        }
+      ],
+      "activeAccountId": null,
+      "activeAccountIdsByRuntime": {
+        "host": null,
+        "wsl": {}
+      },
+      "systemDefaultHome": "/Users/fakeuser/.claude",
+      "systemDefaultEmail": "user1@example.com",
+      "systemDefaultOrganizationUuid": "00000000-0000-4000-8000-000000000004"
+    },
+    "rateLimits": {
+      "claude": {
+        "provider": "claude",
+        "session": {
+          "usedPercent": 42,
+          "windowMinutes": 300,
+          "resetsAt": 1795961400191,
+          "resetDescription": "9:10 PM"
+        },
+        "weekly": {
+          "usedPercent": 16,
+          "windowMinutes": 10080,
+          "resetsAt": 1796518800191,
+          "resetDescription": "Sun 8:00 AM"
+        },
+        "fableWeekly": {
+          "usedPercent": 0,
+          "windowMinutes": 10080,
+          "resetsAt": 1796518800000,
+          "resetDescription": "Sun 8:00 AM"
+        },
+        "extraUsage": null,
+        "planType": "team",
+        "updatedAt": 1795955358772,
+        "error": null,
+        "status": "ok",
+        "usageMetadata": {
+          "source": "live-session",
+          "lastSuccessfulSource": "live-session",
+          "credentialSource": "legacy-keychain",
+          "authProvenance": "system"
+        }
+      },
+      "claudeTarget": {
+        "runtime": "host",
+        "wslDistro": null
+      },
+      "inactiveClaudeAccounts": [
+        {
+          "accountId": "00000000-0000-4000-8000-000000000003",
+          "rateLimits": {
+            "provider": "claude",
+            "session": null,
+            "weekly": {
+              "usedPercent": 27,
+              "windowMinutes": 10080,
+              "resetsAt": 1796259600690,
+              "resetDescription": "Thu 8:00 AM"
+            },
+            "fableWeekly": null,
+            "monthly": null,
+            "extraUsage": null,
+            "updatedAt": 1795928634924,
+            "error": "Claude usage updates the next time Claude runs.",
+            "status": "error",
+            "planType": "pro",
+            "usageMetadata": {
+              "credentialSource": "scoped-keychain",
+              "authProvenance": "profile:00000000-0000-4000-8000-000000000003",
+              "readingAccount": {
+                "accountId": "00000000-0000-4000-8000-000000000003",
+                "runtime": "host",
+                "wslDistro": null
+              },
+              "failureKind": "stale-token",
+              "attemptedSources": [
+                "oauth"
+              ]
+            }
+          },
+          "updatedAt": 1795928634924,
+          "isFetching": false
+        },
+        {
+          "accountId": "00000000-0000-4000-8000-000000000002",
+          "rateLimits": {
+            "provider": "claude",
+            "session": {
+              "usedPercent": 42,
+              "windowMinutes": 300,
+              "resetsAt": 1795961400788,
+              "resetDescription": "9:10 PM"
+            },
+            "weekly": {
+              "usedPercent": 16,
+              "windowMinutes": 10080,
+              "resetsAt": 1796518800788,
+              "resetDescription": "Sun 8:00 AM"
+            },
+            "fableWeekly": {
+              "usedPercent": 0,
+              "windowMinutes": 10080,
+              "resetsAt": 1796518800000,
+              "resetDescription": "Sun 8:00 AM"
+            },
+            "monthly": null,
+            "extraUsage": null,
+            "updatedAt": 1795955348956,
+            "error": null,
+            "status": "ok",
+            "planType": "team",
+            "usageMetadata": {
+              "credentialSource": "scoped-keychain",
+              "authProvenance": "profile:00000000-0000-4000-8000-000000000002",
+              "readingAccount": {
+                "accountId": "00000000-0000-4000-8000-000000000002",
+                "runtime": "host",
+                "wslDistro": null
+              }
+            }
+          },
+          "updatedAt": 1795955348956,
+          "isFetching": false
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000001"
+  }
+}

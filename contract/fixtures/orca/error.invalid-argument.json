@@ -1,0 +1,11 @@
+{
+  "id": "local",
+  "ok": false,
+  "error": {
+    "code": "invalid_argument",
+    "message": "Use --agent claude|codex|opencode|devin|antigravity."
+  },
+  "_meta": {
+    "runtimeId": null
+  }
+}
