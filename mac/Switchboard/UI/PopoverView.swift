@@ -14,8 +14,12 @@ struct PopoverView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            // Anything wider than the 332 pt content column (five regular-size segments, a form row with a
+            // long label) widens the whole stack, and the window clips it on both edges.
+            .controlSize(.small)
+            .frame(width: 332)
             content
-                .frame(height: 440, alignment: .top)
+                .frame(width: 332, height: 440, alignment: .top)
         }
         .padding(14)
         .frame(width: 360)
