@@ -1,0 +1,49 @@
+# Managed by the sdlc plugin v3.17.0 (seeded: replaced on upgrade only while unedited).
+# Generated from the commands in .sdlc/config.json: the same commands verify.py runs.
+name: sdlc verify
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: sdlc-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash  # Git Bash on Windows runners: same shell everywhere
+
+jobs:
+  verify-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["macos-latest"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: "mac · install"
+        working-directory: mac
+        run: |
+          make install
+      - name: "mac · lint"
+        working-directory: mac
+        run: |
+          make lint
+      - name: "mac · build"
+        working-directory: mac
+        run: |
+          make build
+      - name: "mac · test"
+        working-directory: mac
+        run: |
+          make test
