@@ -11,3 +11,4 @@ One line per defect: what it looks like, then the severity.
 - A hook or feed spools an untrusted payload to disk before filtering it. High.
 - An owned file is written through a symlink found in its place. High.
 - An uninstall removes empty containers the user already had. Medium.
+- Two features built in parallel each define the same type or file format; each passes alone and the merge breaks the build or the two disagree at runtime. High.

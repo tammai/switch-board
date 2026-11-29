@@ -46,10 +46,11 @@ only when every feature in its **Needs** column is merged into `integration/phas
 | F5 | Integrations | shell hook, VS Code env, statusLine feed, session hooks (install/uninstall on a temp `HOME` only) | `mac/SwitchboardShared/Integrations/**`, `contract/fixtures/integrations/**`, tests | F1 |
 | F6 | Code provider | `CodeProvider` switch and add-account flow | `mac/SwitchboardShared/Providers/**`, tests | F2, F4 |
 | F7 | Sessions | registry from hook files and process scan, restart planner, focus/move/stop behind `Platform/` protocols | `mac/SwitchboardShared/Sessions/**`, `mac/SwitchboardShared/Platform/**`, tests | F5 |
-| F8 | Popover and notifications | `GlassStyle`, menu bar icon, popover (5 tabs), notifications, app wiring | `mac/Switchboard/**` except `Sessions*`, view-model code in `mac/SwitchboardShared/App/**`, tests | F3, F6, F7 |
+| F10 | Wiring and hardening (added 2026-11-29 after wave 2) | cross-feature seams and tickets, see note | the files its note names, `contract/*.md` where two contracts must agree, `mac/SwitchboardTests/Wiring/**`; never `Sessions/` or `Platform/` | F3, F4, F5, F6 |
+| F8 | Popover and notifications | `GlassStyle`, menu bar icon, popover (5 tabs), notifications, app wiring | `mac/Switchboard/**` except `Sessions*`, view-model code in `mac/SwitchboardShared/App/**`, tests | F3, F6, F7, F10 |
 | F9 | Sessions dashboard | Sessions tab and pop-out `NSPanel`, grouping, filters, search, row and bulk actions, "needs you" badge | `mac/Switchboard/Sessions*/**`, tests | F8 |
 
-Waves: **1** F0 + F1 · **2** F2 + F3 + F4 + F5 · **3** F6 + F7 · **4** F8 · **5** F9.
+Waves: **1** F0 + F1 · **2** F2 + F3 + F4 + F5 · **3** F6 + F7 + F10 · **4** F8 · **5** F9.
 
 ### Feature notes
 
@@ -114,6 +115,23 @@ sessions without hooks); states working / idle / needs_you / ended_unexpectedly 
 SIGKILL, max 3 re-restarts, never Orca / Agent Teams / remote sessions; per-session move; focus, relaunch and stop
 behind `Platform/` protocols (`TerminalController` for Terminal.app and iTerm2 via AppleScript, VS Code, Orca) whose
 real implementations are thin and marked **[verify S9/S11]**, tested through fakes.
+
+**F10 — Wiring and hardening.** Features built in parallel met badly at three seams; fix them, then close the
+cross-feature tickets. (1) **The integration branch does not build:** `Usage/StatusLineFeed.swift` (F3, a
+`UsageProvider` struct) and `Integrations/StatusLineFeed.swift` (F5, an enum) share a file name and a type name.
+Keep one owner of the feed's path and key (one function both the installer and the reader use), rename the reader,
+and make `contract/usage.md` U2 and `contract/integrations.md` I3.4 state one format, including how the config dir
+is normalised before hashing (the shell wrapper hashes the raw `CLAUDE_CONFIG_DIR` with trailing slashes removed;
+the reader hashes the NFC, standardised path). Prove it end to end: a test runs the real wrapper script in a temp
+`HOME` with a statusLine payload on stdin and reads the result through the usage reader. (2) **Usage sources are
+not connected:** make F4's Orca usage source a `UsageProvider` (source `.orca`), and add a `UsageTokenProvider`
+backed by `KeychainClient` through F2's `ProfileCredentialLookup` (fake Keychain in tests; `[verify S1/S3]`), so
+`UsageMonitor` can run the full source order. (3) **Tickets:** a Vault transaction for account adoption
+(ADOPT-NO-TXN); a Vault query for the pending-push rule instead of reading the newest 50 events (PENDING-WINDOW);
+`URLSessionHTTPClient` never follows redirects and gains `init(configuration:delegate:)` so F3's proxy client
+reuses it; remove the default `itemExists` once every conformer implements it; `OrcaSync`'s `poll`/`trigger`/`sync`
+can no longer be called around `CodeProvider`'s queue. Each is a behaviour change: contract first, test first.
+The tickets' details are in the Review sections of the F3, F4, F5 and F6 change files under `docs/sdlc/changes/`.
 
 **F8 — Popover and notifications.** Read `docs/DESIGN.md` and `docs/sdlc/design-system.md` first. `GlassStyle`
 helper (macOS 26 glass, materials fallback); template menu bar icon with 5-hour ring and badge; popover 360 pt with
@@ -205,6 +223,13 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   `CodeProvider.syncOrca`/`pollOrca`, never `OrcaSync.poll`/`trigger`/`sync` directly, so the pointer and the
   active state have one owner; connect `CodeProvider.outcomes()` to F5's `VSCodeEnvIntegration.apply`, to the
   *On switch* handling in F7, and to notifications.
+- **F3** contract is `contract/usage.md` (U1–U…); API in `docs/sdlc/changes/2026-11-29-l-usage.md`:
+  `UsageProvider`, `UsageTokenProvider`, `UsageMonitor` (`refresh`), the statusLine feed reader, the endpoint
+  poller, threshold events. Redirects are never followed; `Retry-After` is honoured up to 24 h. F8 schedules
+  `UsageMonitor.refresh` and must coalesce refreshes.
+- **Lesson from wave 2:** two features each defined the statusLine feed (same file name, same type name, slightly
+  different hashing), and the branch stopped building when both were merged. Before you add a type or a file, grep
+  the tree for the name; before you define a format another feature reads or writes, look for it in `contract/`.
 - `docs/sdlc/recurring-defects.md` lists defects reviews found before; check your code against it as you write.
 
 ## 5. After this run (Tam)
