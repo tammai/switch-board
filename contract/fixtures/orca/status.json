@@ -1,0 +1,49 @@
+{
+  "id": "local-status",
+  "ok": true,
+  "result": {
+    "target": {
+      "kind": "local"
+    },
+    "app": {
+      "running": true,
+      "pid": 1801,
+      "desktopWindowStatus": "available"
+    },
+    "runtime": {
+      "state": "ready",
+      "reachable": true,
+      "connectionState": "connected",
+      "runtimeId": "00000000-0000-4000-8000-000000000001",
+      "appVersion": "1.4.281",
+      "remoteUpdateSupport": {
+        "installMode": "interactive",
+        "automatic": true,
+        "reason": "available"
+      },
+      "capabilities": [
+        "runtime.status.compat.v1",
+        "accounts.host-launch-env.v1",
+        "accounts.import-host-credentials.v1",
+        "accounts.claude-sign-in.v1",
+        "accounts.antigravity-native.v1",
+        "accounts.antigravity-chat-sign-in.v1",
+        "accounts.antigravity-chat-auth-config.v1",
+        "accounts.antigravity-chat-sign-in-intent.v1",
+        "accounts.antigravity-chat-auth-key-adc.v1",
+        "accounts.antigravity-chat-auth-detect.v1",
+        "accounts.managed-data-profiles.v1",
+        "accounts.codex-reset-credit.v1",
+        "accounts.usage-credentials.v1",
+        "accounts.host-sign-in.v1",
+        "accounts.host-sign-in-reauth.v1"
+      ]
+    },
+    "graph": {
+      "state": "ready"
+    }
+  },
+  "_meta": {
+    "runtimeId": "00000000-0000-4000-8000-000000000001"
+  }
+}

@@ -5,7 +5,7 @@ Status legend: `[ ]` todo · `[x]` done · `[!]` approval gate (stop and ask Tam
 ## Phase 0 — Spikes on macOS
 Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now only *confirm* behaviour already implemented in Orca (`data/orca-learnings.md`).
 
-- [ ] **S10 Orca** (first) — Orca userData path; `orca account list --json` shape (accounts, active id, usage, needsSignIn, profile home or how to derive it); `orca account select` incl. `system`; RPC `accounts.subscribe` over the socket in `orca-runtime.json` (auth token, message format); minimum Orca version. Write `contract/orca.md`.
+- [ ] **S10 Orca** (first; read-only half done 2026-11-29 → `contract/orca.md`, Orca 1.4.281; `orca account select`, RPC and Orca-quit behaviour still open) — Orca userData path; `orca account list --json` shape (accounts, active id, usage, needsSignIn, profile home or how to derive it); `orca account select` incl. `system`; RPC `accounts.subscribe` over the socket in `orca-runtime.json` (auth token, message format); minimum Orca version. Write `contract/orca.md`.
 - [ ] **S1 Profiles + Keychain** — create a profile with `CLAUDE_CONFIG_DIR`, log in, confirm the Keychain item name/account rules and alias spellings; read identity from the profile; Keychain access prompt for a non-sandboxed Swift app.
 - [ ] **S3 Usage endpoint** — confirm response shape against Orca's parser; record fixtures; observe 429 / Retry-After behaviour.
 - [ ] **S6 statusLine feed** — Claude ≥ 2.1.80 `rate_limits` in the statusLine payload; wrapper that records them per config dir and then runs the user's own statusLine unchanged.
@@ -21,19 +21,19 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 
 ## Phase 1 — macOS core + Claude Code
 - [ ] Xcode project (XcodeGen; app + widget + shared framework), SwiftLint, tests, `CLAUDE.md`
-- [ ] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
-- [ ] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
-- [ ] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
-- [ ] `BackendResolver` + `OrcaBackend` (CLI, RPC behind version check) + `NativeBackend`
-- [ ] `OrcaSync` (subscribe → polling fallback, diff + debounce)
-- [ ] `CodeProvider`: switch = Orca select (if owned) + pointer write; add account flow
-- [ ] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained
-- [ ] `Sessions`: registry from hooks, restart planner (Restart / New only / Ask)
-- [ ] `Usage`: Orca → statusLine → endpoint poller (Retry-After, proxy) → Desktop token
-- [ ] `GlassStyle` helper (Liquid Glass on 26+, materials fallback) + appearance/accessibility environment handling per `DESIGN.md`
-- [ ] Popover (5 tabs), notifications
-- [ ] **Sessions dashboard**: tab + pop-out `NSPanel`, grouping/filters/search, row actions (focus, move, stop, copy resume, reveal), bulk move, "needs you" badge and notifications
-- [ ] Tests: temp `HOME`, fake Keychain, fake `orca` CLI, fixture payloads
+- [x] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
+- [x] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
+- [x] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
+- [x] `BackendResolver` + `OrcaBackend` (CLI; RPC not built, gate off until S10 confirms it) + `NativeBackend`
+- [x] `OrcaSync` (30 s polling, diff + debounce; subscribe waits for the RPC)
+- [x] `CodeProvider`: switch = Orca select (if owned) + pointer write; add account flow
+- [x] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained (built and tested on a temp `HOME` only; installing into the real files is the gate below)
+- [x] `Sessions`: registry from hooks, restart planner (Restart / New only / Ask)
+- [x] `Usage`: Orca → statusLine → endpoint poller (Retry-After, proxy) → Desktop token (Desktop token is a stub, [verify S5]; sources are wired together in F10)
+- [x] `GlassStyle` helper (Liquid Glass on 26+, materials fallback) + appearance/accessibility environment handling per `DESIGN.md` (built; never looked at, the app was not launched)
+- [x] Popover (5 tabs), notifications (built and unit-tested; never looked at, the app was not launched)
+- [x] **Sessions dashboard**: tab + pop-out `NSPanel`, grouping/filters/search, row actions (focus, move, stop, copy resume, reveal), bulk move, "needs you" badge and notifications (built and unit-tested; never looked at; no title/model/context/cost, no git branch, no focus from a needs-you notification)
+- [x] Tests: temp `HOME`, fake Keychain, fake `orca` CLI, fixture payloads (798 tests)
 - [!] Gate: installing integrations into Tam's real `~/.zshrc`, Claude `settings.json`, VS Code settings
 
 ## Phase 2 — macOS Claude Desktop

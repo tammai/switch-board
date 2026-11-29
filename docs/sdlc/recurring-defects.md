@@ -1,0 +1,25 @@
+# Recurring defects
+
+One line per defect: what it looks like, then the severity.
+
+- Redaction that parses where a secret value ends (a regex over quotes, encodings or delimiters) leaks the value's tail or backtracks exponentially. High.
+- A rollback that removes whatever the backup recorded as absent deletes the user's own symlink. High.
+- A managed-path check that looks only at the last path components lets a symlinked parent redirect writes. High.
+- Two dependent store writes without a transaction leave a row that blocks every retry. High.
+- An actor method that awaits mid-way is re-entered and applies the same change twice (duplicate rows). High.
+- An absent key read as the same thing as an explicit null picks a default the source never chose. High.
+- A hook or feed spools an untrusted payload to disk before filtering it. High.
+- An owned file is written through a symlink found in its place. High.
+- An uninstall removes empty containers the user already had. Medium.
+- Two features built in parallel each define the same type or file format; each passes alone and the merge breaks the build or the two disagree at runtime. High.
+- Text typed into a terminal is quoted for sh only; fish reads `\'` and `\\` inside single quotes, so a backslash breaks out. High.
+- A process is classified by a denylist of names; anything unlisted becomes actionable. Use an allowlist and fail to unknown. High.
+- A destructive action (stop, delete) runs before checking that its follow-up (relaunch) can succeed. Medium.
+- The last re-check before a destructive action tests only freshness (idle, pid), not the safety rules. Medium.
+- A wrapper delegate that forwards every selector it doesn't handle hands the caller every decision it meant to keep (redirects, trust); forward an allowlist. High.
+- A transaction that saves whole rows read before earlier awaits undoes concurrent updates; write only the changed column, conditionally. Medium.
+- An event stream's observer awaits a long step (a restart waiting up to *Max wait*) inside its `for await` loop, so every later event waits and can't join or retarget the work under way. High.
+- A write to a user's file is gated on "not uninstalled" instead of "installed": a needs-attention state (hand edit, unfinished install) gets overwritten. High.
+- A "seen stopped" flag that any non-running check result sets (a timeout, a setting turned off) lets a later step act as if the other app had restarted. Medium.
+- A setting the view model exposes (show titles, a column's visibility) is tested on the model only, and the view never applies it. High.
+- A toggle styled `.plain` (a filter chip) loses its on-state highlight, so the filter looks off while it hides rows; show the state in text too. High.

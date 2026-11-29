@@ -14,6 +14,11 @@ settings:
     DEVELOPMENT_TEAM: ""
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+packages:
+  # Pinned exactly: GRDB has no dependencies, so this fixes the whole graph (resolved record: mac/Package.resolved).
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    exactVersion: 7.12.0
 targets:
   Switchboard:
     type: application
@@ -31,6 +36,8 @@ targets:
     type: framework
     platform: macOS
     sources: [SwitchboardShared]
+    dependencies:
+      - package: GRDB
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.tammai.switchboard.shared

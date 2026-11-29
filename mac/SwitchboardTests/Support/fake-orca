@@ -1,0 +1,25 @@
+#!/bin/sh
+# Fake `orca` CLI for tests; never the real one. Tests copy it into a temp home and script its answers in
+# ./fake-orca-data beside the copy: <key>.out (stdout), <key>.exit (status), <key>.hang (never answer).
+# Every call's arguments are appended to calls.log, one line per call.
+data="$(dirname "$0")/fake-orca-data"
+printf '%s\n' "$*" >> "$data/calls.log"
+case "$*" in
+  "--version") key=version ;;
+  "status --json") key=status ;;
+  "account list --json") key=account-list ;;
+  "account select --agent claude --account "*" --json") key=account-select ;;
+  *) key=unknown ;;
+esac
+if [ "$key" = unknown ]; then
+  printf '%s\n' '{"id":"local","ok":false,"error":{"code":"invalid_argument","message":"fake orca: unknown command"},"_meta":{"runtimeId":null}}'
+  exit 1
+fi
+if [ -f "$data/$key.hang" ]; then
+  printf '%s' "$$" > "$data/$key.pid"
+  exec sleep 30
+fi
+code=0
+[ -f "$data/$key.exit" ] && code=$(cat "$data/$key.exit")
+[ -f "$data/$key.out" ] && cat "$data/$key.out"
+exit "$code"

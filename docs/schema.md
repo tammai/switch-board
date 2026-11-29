@@ -73,7 +73,7 @@ Claude Code tokens are **not** stored by Switchboard; they stay in Claude's own 
 | name shell/vscode/statusline/hooks | installed bool | files [path] | backupId | installedAt |
 
 ### Settings
-useOrca (true), showSessionTitles (true), sessionsPanelOnTop (false), onSwitch (restart \| keep \| ask, default keep), restartMaxWaitSec (120), shareHistory (true), notifyThresholds [80, 95], notifyOnOrcaSwitch (true), orcaPollSec (30), endpointPollActiveMin (5), endpointPollInactiveMin (30), widgetPrivacy (labels_only), launchAtLogin, shortcuts.
+useOrca (true), showSessionTitles (true), sessionsPanelOnTop (false), onSwitch (restart \| keep \| ask, default keep), restartMaxWaitSec (120), shareHistory (true), notifyThresholds [80, 95], notifyOnOrcaSwitch (true), orcaPollSec (30), endpointPollActiveMin (5), endpointPollInactiveMin (30), widgetPrivacy (labels_only), launchAtLogin, shortcuts, usageEndpoint (false; added by F8 on 2026-11-30 so no Keychain secret is read until the user turns endpoint polling on; for Tam to confirm).
 
 ### WidgetSnapshot (App Group, no secrets)
 ```json

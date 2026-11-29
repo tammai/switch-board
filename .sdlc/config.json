@@ -52,5 +52,5 @@
     "Decisions are logged in docs/log.md",
     "Behaviour changes land in contract/ first"
   ],
-  "review_rounds": 2
+  "review_rounds": 5
 }

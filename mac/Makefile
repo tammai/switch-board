@@ -4,7 +4,7 @@ XCODE_DEV := /Applications/Xcode.app/Contents/Developer
 ifneq ($(wildcard $(XCODE_DEV)),)
 export DEVELOPER_DIR ?= $(XCODE_DEV)
 endif
-XCB := xcodebuild -project Switchboard.xcodeproj -scheme Switchboard -destination 'platform=macOS' -derivedDataPath .build/DerivedData
+XCB := xcodebuild -project Switchboard.xcodeproj -scheme Switchboard -destination 'platform=macOS' -derivedDataPath .build/DerivedData $(XCB_EXTRA)
 
 .PHONY: install lint build test
 install:
