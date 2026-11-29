@@ -174,7 +174,10 @@
       "prd",
       "constitution",
       "design-system",
-      "knowledge"
+      "knowledge",
+      "deploy",
+      "done",
+      "review-rounds"
     ],
     "complete": false
   },

@@ -41,5 +41,16 @@
     ]
   },
   "prd": "docs/SPEC.md",
-  "design": "builtin"
+  "design": "builtin",
+  "deploy": {
+    "target": "none",
+    "environments": [],
+    "runbook": "knowledge/runbooks/deploy.md"
+  },
+  "done": [
+    "Finished items are ticked in docs/01-plan.md",
+    "Decisions are logged in docs/log.md",
+    "Behaviour changes land in contract/ first"
+  ],
+  "review_rounds": 2
 }
