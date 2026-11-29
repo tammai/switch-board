@@ -24,8 +24,8 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [ ] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
 - [x] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
 - [x] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
-- [ ] `BackendResolver` + `OrcaBackend` (CLI, RPC behind version check) + `NativeBackend`
-- [ ] `OrcaSync` (subscribe → polling fallback, diff + debounce)
+- [x] `BackendResolver` + `OrcaBackend` (CLI; RPC not built, gate off until S10 confirms it) + `NativeBackend`
+- [x] `OrcaSync` (30 s polling, diff + debounce; subscribe waits for the RPC)
 - [ ] `CodeProvider`: switch = Orca select (if owned) + pointer write; add account flow
 - [ ] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained
 - [ ] `Sessions`: registry from hooks, restart planner (Restart / New only / Ask)

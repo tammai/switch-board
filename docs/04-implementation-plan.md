@@ -186,6 +186,12 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   `ProfileManager` actor, `ClaudeKeychainNaming`, `ProfileCredentialLookup`, `ProfileIdentity`, `ProfileSharing`.
   An unknown identity counts as `needs_sign_in`. Config dirs compare by `realpath`
   (`knowledge/gotchas/resolving-symlinks-is-not-realpath.md`).
+- **F4** contract is `contract/backends.md` (B1–B5); API in `docs/sdlc/changes/2026-11-29-l-orca-backend.md`:
+  `BackendResolver` (off / notInstalled / installedNotRunning / running; 5 s timeout; minimum Orca 1.4.281),
+  `OrcaBackend.select` (by Orca id or `system`; success only on exit 0 and `ok:true`), `NativeBackend`, `OrcaSync`
+  (polling only: the RPC is not built), the Orca usage source, `TerminatingProcessRunner` (SIGTERM only, in
+  `Backends/`). System default is also selected through Orca when Orca runs. `OrcaSync` already moves the pointer
+  and `ActiveState` when Orca's selection changes: F6 must route its own switches so the two don't double-apply.
 - **Tickets handed to F6:** (a) add an attributes-only existence query to `KeychainClient` (real client: no
   `kSecReturnData`, so no Keychain prompt) and use it in `ProfileCredentialLookup`'s existence check; this edit to
   F1's and F2's files is authorised. (b) Profile status should compare the signed-in login with the stored account.
