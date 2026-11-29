@@ -1,0 +1,61 @@
+# Plan
+
+Status legend: `[ ]` todo · `[x]` done · `[!]` approval gate (stop and ask Tam)
+
+## Phase 0 — Spikes on macOS
+Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now only *confirm* behaviour already implemented in Orca (`data/orca-learnings.md`).
+
+- [ ] **S10 Orca** (first) — Orca userData path; `orca account list --json` shape (accounts, active id, usage, needsSignIn, profile home or how to derive it); `orca account select` incl. `system`; RPC `accounts.subscribe` over the socket in `orca-runtime.json` (auth token, message format); minimum Orca version. Write `contract/orca.md`.
+- [ ] **S1 Profiles + Keychain** — create a profile with `CLAUDE_CONFIG_DIR`, log in, confirm the Keychain item name/account rules and alias spellings; read identity from the profile; Keychain access prompt for a non-sandboxed Swift app.
+- [ ] **S3 Usage endpoint** — confirm response shape against Orca's parser; record fixtures; observe 429 / Retry-After behaviour.
+- [ ] **S6 statusLine feed** — Claude ≥ 2.1.80 `rate_limits` in the statusLine payload; wrapper that records them per config dir and then runs the user's own statusLine unchanged.
+- [ ] **S8 Pointer integrations** — `claude` shell function for zsh/bash/fish re-reading the pointer; respecting a user-set `CLAUDE_CONFIG_DIR`; VS Code extension environment setting for `CLAUDE_CONFIG_DIR`.
+- [ ] **S9 Sessions** — hooks (`SessionStart`, `UserPromptSubmit`, `Stop`, `SessionEnd`) give session id, pid, cwd, busy/idle; restart between turns in Terminal.app (`do script … in tab`) and iTerm2 (`write text`); shared `projects/` lets `--resume` work across accounts.
+- [ ] **S11 Session dashboard plumbing** — focus a session's tab by tty in Terminal.app and iTerm2; focus VS Code by folder; focus an Orca pane (CLI/deep link?); `Notification` hook for "needs you"; per-session statusLine payload (model, context, cost) keyed by session id; per-session move with `--resume` across accounts.
+- [ ] **S4 Desktop swap** — graceful quit, snapshot/restore, relaunch; survives a Claude update.
+- [ ] **S5 Desktop usage** — can the Desktop login's token read the usage endpoint?
+- [ ] **S7 Widget bridge** — App Group snapshot + interactive switch intent.
+- [!] Gate: review spike results with Tam; update SPEC and `contract/` before Phase 1.
+
+(S2 token refresh and S8-old token write-back are dropped: Switchboard never refreshes tokens and never swaps the default login.)
+
+## Phase 1 — macOS core + Claude Code
+- [ ] Xcode project (XcodeGen; app + widget + shared framework), SwiftLint, tests, `CLAUDE.md`
+- [ ] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
+- [ ] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
+- [ ] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
+- [ ] `BackendResolver` + `OrcaBackend` (CLI, RPC behind version check) + `NativeBackend`
+- [ ] `OrcaSync` (subscribe → polling fallback, diff + debounce)
+- [ ] `CodeProvider`: switch = Orca select (if owned) + pointer write; add account flow
+- [ ] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained
+- [ ] `Sessions`: registry from hooks, restart planner (Restart / New only / Ask)
+- [ ] `Usage`: Orca → statusLine → endpoint poller (Retry-After, proxy) → Desktop token
+- [ ] `GlassStyle` helper (Liquid Glass on 26+, materials fallback) + appearance/accessibility environment handling per `DESIGN.md`
+- [ ] Popover (5 tabs), notifications
+- [ ] **Sessions dashboard**: tab + pop-out `NSPanel`, grouping/filters/search, row actions (focus, move, stop, copy resume, reveal), bulk move, "needs you" badge and notifications
+- [ ] Tests: temp `HOME`, fake Keychain, fake `orca` CLI, fixture payloads
+- [!] Gate: installing integrations into Tam's real `~/.zshrc`, Claude `settings.json`, VS Code settings
+
+## Phase 2 — macOS Claude Desktop
+- [ ] `DesktopProvider`: detect, graceful quit, snapshot/restore, relaunch, verify + auto-restore
+- [ ] Confirmation when a reply/task is running
+- [!] Gate: first real Desktop swap
+
+## Phase 3 — macOS widget
+- [ ] Widget extension, App Group snapshot writer, small/medium/large, `SwitchAccountIntent`, privacy mode, snapshot tests
+
+## Phase 4 — macOS polish
+- [ ] Run the `DESIGN.md` §13 QA matrix; app icon in Icon Composer (Default/Dark/Clear/Tinted)
+- [ ] Usage tab sparklines, Activity tab, global shortcuts, launch at login, doctor/repair (Claude, Claude Code, Orca versions)
+- [ ] Developer ID signing + notarization  [!] gate
+
+## Phase 5 — Windows (WinUI 3)
+- [ ] Spikes: `.credentials.json` per config dir, Desktop swap under `%APPDATA%\Claude`, PowerShell/cmd shell hook, Windows Terminal restart, Orca named pipe + CLI, Widgets board provider
+- [ ] .NET 8 + Windows App SDK app, tray flyout, same `contract/` tests
+- [ ] MSIX packaging / signing  [!] gate
+
+## Approval gates (stop and ask)
+- First edit to Tam's real shell rc, Claude `settings.json`, VS Code settings, or Claude Desktop data
+- Deleting any profile, snapshot or backup
+- Signing, notarization, publishing or open-sourcing
+- Any network call other than the Anthropic usage endpoint and update checks
