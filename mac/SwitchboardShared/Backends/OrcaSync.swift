@@ -36,6 +36,8 @@ public actor OrcaSync {
     /// Problems already logged, so a state that repeats every poll is logged once.
     private var loggedOnce = Set<String>()
     private var failActiveStateSaves = false
+    /// The `CodeProvider` that runs this sync, once one has; the pointer and the active state then have that one owner.
+    private var owner: OrcaSyncOwner?
     /// The last Orca reading stored per account, so readings from other sources in between don't cause duplicates.
     var lastStored: [String: (fetchedAt: Date, status: UsageStatus)] = [:]
 
@@ -49,9 +51,39 @@ public actor OrcaSync {
         self.debounceSeconds = debounceSeconds
     }
 
-    /// Reads Orca's account list and applies it; a failed read applies nothing and throws. The read is queued with its
+    /// Reads Orca's account list and applies it; a failed read applies nothing and throws, and so does a call once a
+    /// `CodeProvider` has claimed this sync (`ownedByCodeProvider`). The read is queued with its
     /// apply, so a slow read can't be applied after a newer one.
     public func sync(using backend: OrcaBackend) async throws -> [OrcaSyncChange] {
+        try refuseWhenOwned()
+        return try await syncNow(using: backend)
+    }
+
+    /// Takes this sync for `claimant`; false when another owner already has it. The first claim returns only after
+    /// every sync already queued has applied, so none of them runs beside the owner's first step.
+    func claim(_ claimant: OrcaSyncOwner) async -> Bool {
+        if owner == nil {
+            owner = claimant
+            pendingTrigger?.cancel()
+            pendingTrigger = nil
+            await queue?.value
+        }
+        return owner === claimant
+    }
+
+    /// `sync(using:)` for the owner that claimed this sync.
+    func sync(using backend: OrcaBackend, as claimant: OrcaSyncOwner) async throws -> [OrcaSyncChange] {
+        guard owner === claimant else { throw OrcaSyncError.ownedByCodeProvider }
+        return try await syncNow(using: backend)
+    }
+
+    private func refuseWhenOwned() throws {
+        guard owner != nil else { return }
+        logOnce("owned", "Orca sync: called around the CodeProvider that runs it; nothing read")
+        throw OrcaSyncError.ownedByCodeProvider
+    }
+
+    private func syncNow(using backend: OrcaBackend) async throws -> [OrcaSyncChange] {
         let outcome: Result<[OrcaSyncChange], any Error> = await enqueue {
             do {
                 return .success(await self.applyNow(try await backend.accountList()))
@@ -63,8 +95,10 @@ public actor OrcaSync {
     }
 
     /// Asks for a sync after the debounce; triggers while one is pending share it. Await the task to wait for it.
+    /// Does nothing once a `CodeProvider` has claimed this sync.
     @discardableResult
     public func trigger(using backend: OrcaBackend) -> Task<Void, Never> {
+        if (try? refuseWhenOwned()) == nil { return Task {} }
         if let pendingTrigger { return pendingTrigger }
         let task = Task { [clock, debounceSeconds] in
             try? await clock.sleep(seconds: debounceSeconds)
@@ -75,10 +109,14 @@ public actor OrcaSync {
     }
 
     /// Syncs every `intervalSeconds` until the task is cancelled; a failed read is logged and retried next time.
+    /// Returns once a `CodeProvider` has claimed this sync.
     public func poll(using backend: OrcaBackend, intervalSeconds: Int) async {
+        if (try? refuseWhenOwned()) == nil { return }
         while !Task.isCancelled {
             do {
                 _ = try await sync(using: backend)
+            } catch OrcaSyncError.ownedByCodeProvider {
+                return
             } catch {
                 log.error("Orca sync: read failed (\(error)); retrying in \(intervalSeconds) s")
             }

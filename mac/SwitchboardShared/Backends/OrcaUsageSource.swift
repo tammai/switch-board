@@ -83,3 +83,26 @@ public enum OrcaUsageSource {
         return value
     }
 }
+
+/// Orca's usage as a source of the usage chain: the account's newest reading `OrcaSync` stored, so usage never reads
+/// Orca outside `CodeProvider`'s queue (contract U4.1, K1.6).
+struct OrcaUsageProvider: UsageProvider {
+    let vault: Vault
+    let log: AppLog
+
+    init(vault: Vault, log: AppLog = AppLog(category: "usage")) {
+        self.vault = vault
+        self.log = log
+    }
+
+    var source: UsageSource { .orca }
+
+    func read(_ target: UsageTarget) async -> UsageSnapshot? {
+        do {
+            return try await vault.latestUsage(accountId: target.accountId, source: .orca)
+        } catch {
+            log.error("Orca usage of \(target.accountId) not read: \(error)")
+            return nil
+        }
+    }
+}

@@ -58,9 +58,9 @@ behind such a rule fails safe: an unknown shape is treated as "not signed in", n
   folder (the literal home or its `realpath`), the spellings `~/<rest>` and `$HOME/<rest>` (written literally); and each
   of these without and with a trailing `/`. Claude may have hashed any of them **[verify S1]**. → KeychainNamingTests
 - **P4.4** A profile's credentials are the first alias whose service has an item for the account of P4.2. A profile never
-  reads the default item, not even as a fallback. A Keychain error other than "not found" is reported, never treated
-  as signed out. These rules are for profiles: System default (`~/.claude`) uses the default item and is not looked
-  up or status-checked this way. → `Profiles/ProfileCredentialTests`
+  reads the default item, not even as a fallback. The usage endpoint's token is read this way (contract U4.1). A
+  Keychain error other than "not found" is reported, never treated as signed out. These rules are for profiles:
+  System default (`~/.claude`) uses the default item and is not looked up or status-checked this way. → `Profiles/ProfileCredentialTests`
 
 ### P5 Adding and checking a profile
 - **P5.1** Adopting a signed-in managed profile stores an Account (owner `switchboard`, identity from P3.1, the given

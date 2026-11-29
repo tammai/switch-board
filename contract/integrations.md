@@ -91,7 +91,9 @@ Fixtures: `contract/fixtures/integrations/`.
 - **I3.4** Feed file: `~/.switchboard/usage/<key>.json` (0600, folder 0700), written to a temp file in the same folder
   and renamed. `<key>` = first 16 hex characters of sha256 over the UTF-8 bytes of the config dir: the
   `CLAUDE_CONFIG_DIR` Claude ran with, or `$HOME/.claude` when it is unset or empty, with trailing slashes removed (no
-  other normalisation). Content (fixture `usage-feed.json`):
+  other normalisation). This is the one rule of contract U2.1 (`StatusLineFeed.feedFile`), which the usage reader
+  also uses; `Wiring/StatusLineEndToEndTests` runs this wrapper and reads its file back through the reader.
+  Content (fixture `usage-feed.json`):
   `{"version": 1, "configDir": <path>, "writtenAt": <epoch seconds>, "rate_limits": <the payload's value, verbatim>}`.
   The file is a cache rewritten every 15 s: it isn't fsynced, and a reader treats an unparseable file as no data.
 

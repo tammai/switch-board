@@ -71,6 +71,11 @@ Shapes come from `contract/orca.md` only; its **[verify S10]** points stay unver
 - **B4.6** Change signal: the RPC `accounts.subscribe` path is off for every version until S10 verifies it, so the
   change signal is `polling`: `orca account list --json` every `orcaPollSec` (default 30 s). Triggers within 2 s are
   debounced into one read. → `OrcaSyncScheduleTests`
+- **B4.7** Once a `CodeProvider` has run an `OrcaSync` (`syncOrca`, `pollOrca` or `reconcileWithOrca`), it owns that
+  sync: `OrcaSync.sync(using:)` then throws `ownedByCodeProvider`, `trigger` and `poll` read nothing, each logged
+  once, and another `CodeProvider` can't run it (contract K1.6). The first claim returns only after every sync
+  already queued has applied, and drops a pending trigger. `apply(_:)` reads no Orca and stays open.
+  → `Wiring/TicketTests` › OrcaSyncOwnerTests, `Wiring/ReviewR1Tests` › OrcaSyncClaimDrainTests
 
 ## B5 Orca usage source
 - **B5.1** Usage comes only from the unfiltered `orca account list --json` → `result.rateLimits`. `claude` is matched
@@ -86,3 +91,5 @@ Shapes come from `contract/orca.md` only; its **[verify S10]** points stay unver
 - **B5.4** A reading whose `updatedAt` and status equal the account's latest Orca snapshot is not stored again, nor
   an `unknown` reading when that latest snapshot is already `unknown`. An unparsable block has no `updatedAt`; its
   `fetchedAt` is the time of the read. → OrcaUsageTests
+- **B5.5** The usage chain reads these stored readings through `OrcaUsageProvider` (contract U4.1); it never runs
+  `orca` itself. → `Wiring/UsageWiringTests` › OrcaUsageProviderTests

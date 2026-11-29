@@ -54,6 +54,9 @@ actor CodeProvider {
     private var failActiveStateSaves = false
     /// A rollback of the active state that couldn't be stored; the repair stores it before it touches the pointer.
     var owedRollback: ActiveState?
+    /// Claims the `OrcaSync` this provider runs, so nothing else reads Orca through it (contract K1.6); private, so
+    /// only this file's queued steps hold it.
+    private let orcaSyncOwner = OrcaSyncOwner()
 
     init(root: FileSystemRoot, vault: Vault, resolver: BackendResolver, profiles: ProfileManager,
          clock: any WallClock, log: AppLog = AppLog(category: "code-provider")) {
@@ -327,5 +330,32 @@ actor CodeProvider {
         case .storeFailed: "the active account couldn't be stored"
         default: String(describing: failure)
         }
+    }
+}
+
+// Orca syncs through the claimed `OrcaSync`; in this file, so only it holds the private claim token.
+extension CodeProvider {
+    private func runSync(_ sync: OrcaSync) async -> [OrcaSyncChange] {
+        guard await claimOrca(sync) else { return [] }
+        guard await repairNow() else { return [] }
+        guard let backend = await runningOrca() else { return [] }
+        let changes: [OrcaSyncChange]
+        do {
+            changes = try await sync.sync(using: backend, as: orcaSyncOwner)
+        } catch {
+            log.error("Orca sync: read failed (\(error))")
+            return []
+        }
+        for change in changes {
+            if case .activeChanged(_, let current) = change { publish(await orcaOutcome(current)) }
+        }
+        return changes
+    }
+
+    /// Whether this provider runs `sync`; another provider's sync is left alone, so the pointer keeps one owner.
+    func claimOrca(_ sync: OrcaSync) async -> Bool {
+        if await sync.claim(orcaSyncOwner) { return true }
+        logOnce("orca-sync-owner", "Orca sync: another CodeProvider runs this OrcaSync; nothing read")
+        return false
     }
 }

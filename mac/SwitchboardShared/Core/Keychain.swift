@@ -24,15 +24,9 @@ public struct SecretValue: Sendable, CustomStringConvertible, CustomDebugStringC
 public protocol KeychainClient: Sendable {
     /// The generic-password item for exactly this service and account, or nil if there is none.
     func readGenericPassword(service: String, account: String) async throws -> SecretValue?
-    /// Whether that item exists, without returning its secret (no access prompt for the real Keychain).
+    /// Whether that item exists, without returning its secret (no access prompt for the real Keychain); every client
+    /// answers it itself, never by reading the secret.
     func itemExists(service: String, account: String) async throws -> Bool
-}
-
-extension KeychainClient {
-    /// For clients that can only read; `SystemKeychainClient` answers without reading the secret.
-    public func itemExists(service: String, account: String) async throws -> Bool {
-        try await readGenericPassword(service: service, account: account) != nil
-    }
 }
 
 /// A Keychain error other than "not found".

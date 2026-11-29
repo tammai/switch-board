@@ -116,16 +116,10 @@ actor ProfileManager {
         account.orgName = identity.orgName
         account.updatedAt = now
         // The store keeps one account per account UUID + organisation, so the hidden row gives its UUID up first.
-        for var hidden in sameLogin {
-            hidden.accountUuid = nil
-            hidden.updatedAt = now
-            try await vault.save(hidden)
-        }
-        try await vault.save(account)
-        try await vault.save(CodeProfile(
+        try await vault.adopt(account, profile: CodeProfile(
             accountId: accountId, configDir: home.path,
             sharedLinks: sharing.linkedNames(in: home, shareHistory: shareHistory),
-            shareHistory: shareHistory, status: .ready, lastVerifiedAt: now))
+            shareHistory: shareHistory, status: .ready, lastVerifiedAt: now), releasing: sameLogin)
         return account
     }
 

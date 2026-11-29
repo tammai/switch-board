@@ -1,25 +1,51 @@
-import CryptoKit
 import Foundation
 
 /// Reads the per-config-dir files the statusLine wrapper writes (contract U2). [verify S6]
-struct StatusLineFeed: UsageProvider {
+struct StatusLineUsageProvider: UsageProvider {
     let root: FileSystemRoot
     let clock: any WallClock
 
     var source: UsageSource { .statusline }
 
-    /// The feed file Claude's statusLine wrapper writes for `configDir`.
+    /// The feed file Claude's statusLine wrapper writes for `configDir`, keyed by the wrapper's own rule on the
+    /// standardised spelling `Pointer.write` gives Claude (contract U2.1).
     static func fileURL(root: FileSystemRoot, configDir: URL) -> URL {
-        let digest = SHA256.hash(data: Data(normalisedPath(configDir).utf8))
-        let hex = digest.map { String(format: "%02x", $0) }.joined()
-        return root.switchboardDir.appendingPathComponent("usage", isDirectory: true)
-            .appendingPathComponent("\(hex.prefix(16)).json")
+        StatusLineFeed.feedFile(configDirPath: configDir.standardizedFileURL.path, root: root)
     }
 
+    /// Every file the wrapper may have written for `configDir`: the stored text's first when there is one, then
+    /// `fileURL`'s. The wrapper hashes the bytes Claude got, which are composed, decomposed or mixed depending on who
+    /// set `CLAUDE_CONFIG_DIR` (Foundation file URLs give decomposed text; Orca and `$HOME` give theirs as is), so the
+    /// stored text and both whole-path forms are looked up (contract U2.3).
+    static func fileURLs(root: FileSystemRoot, configDir: URL, storedPath: String? = nil) -> [URL] {
+        let path = configDir.standardizedFileURL.path
+        // Swift compares strings by canonical equivalence, so the spellings are told apart by their bytes.
+        var seen = Set<Data>()
+        return ([storedPath].compactMap { $0 }
+                + [path, path.precomposedStringWithCanonicalMapping, path.decomposedStringWithCanonicalMapping])
+            .filter { seen.insert(Data($0.utf8)).inserted }
+            .map { StatusLineFeed.feedFile(configDirPath: $0, root: root) }
+    }
+
+    /// The newest fresh reading among the candidate files; else the first `unknown` one; nil when none is there.
     func read(_ target: UsageTarget) async -> UsageSnapshot? {
         guard let configDir = target.configDir else { return nil }
-        let file = Self.fileURL(root: root, configDir: configDir)
-        guard let data = Self.boundedContents(of: file) else { return nil }
+        var newest: UsageSnapshot?
+        var unknown: UsageSnapshot?
+        for file in Self.fileURLs(root: root, configDir: configDir, storedPath: target.configDirPath) {
+            guard let data = Self.boundedContents(of: file),
+                  let reading = reading(data, target: target, configDir: configDir) else { continue }
+            if reading.status != .fresh {
+                unknown = unknown ?? reading
+            } else if newest.map({ reading.fetchedAt > $0.fetchedAt }) ?? true {
+                newest = reading
+            }
+        }
+        return newest ?? unknown
+    }
+
+    /// One feed file's reading; nil when it names another config dir.
+    private func reading(_ data: Data, target: UsageTarget, configDir: URL) -> UsageSnapshot? {
         let now = clock.now()
         let unknown = UsageSnapshot.unknown(accountId: target.accountId, source: .statusline, fetchedAt: now)
         guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return unknown }

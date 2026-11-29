@@ -27,7 +27,7 @@ actor UsageEndpointPoller: UsageProvider {
 
     /// A poller; `makeClient` builds the client for a proxy URL (nil: direct).
     init(tokens: any UsageTokenProvider, clock: any WallClock, log: AppLog = AppLog(category: "usage"),
-         makeClient: @escaping @Sendable (URL?) -> any HTTPClient = { ProxyHTTPClient(proxy: $0) }) {
+         makeClient: @escaping @Sendable (URL?) -> any HTTPClient = { ProxyHTTPClient.client(proxy: $0) }) {
         self.tokens = tokens
         self.clock = clock
         self.log = log

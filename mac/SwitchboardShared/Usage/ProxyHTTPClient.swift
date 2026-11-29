@@ -20,18 +20,12 @@ enum ClaudeProxySetting {
     }
 }
 
-/// `HTTPClient` over an ephemeral `URLSession`, optionally through a proxy, that never follows a redirect, so no
-/// request leaves the usage endpoint (constitution: network calls only to that endpoint).
-final class ProxyHTTPClient: HTTPClient {
-    private let session: URLSession
-
-    init(proxy: URL?) {
-        session = URLSession(configuration: Self.configuration(proxy: proxy), delegate: RedirectRefusal(),
-                             delegateQueue: nil)
-    }
-
-    deinit {
-        session.finishTasksAndInvalidate()
+/// The usage endpoint's client for a profile's proxy: F1's `URLSessionHTTPClient` (which never follows a redirect)
+/// over an ephemeral session with that proxy.
+enum ProxyHTTPClient {
+    /// The client for `proxy` (nil: direct).
+    static func client(proxy: URL?) -> any HTTPClient {
+        URLSessionHTTPClient(configuration: configuration(proxy: proxy), delegate: nil)
     }
 
     /// The session settings for `proxy`. The URL's credentials aren't used, and an `https` proxy is reached like an
@@ -50,26 +44,5 @@ final class ProxyHTTPClient: HTTPClient {
             ]
         }
         return configuration
-    }
-
-    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
-        var urlRequest = URLRequest(url: request.url, timeoutInterval: request.timeout)
-        urlRequest.httpMethod = request.method
-        for (name, value) in request.headers { urlRequest.setValue(value, forHTTPHeaderField: name) }
-        let (body, response) = try await session.data(for: urlRequest)
-        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        var headers: [String: String] = [:]
-        for (name, value) in http.allHeaderFields {
-            if let name = name as? String, let value = value as? String { headers[name] = value }
-        }
-        return HTTPResponse(status: http.statusCode, headers: headers, body: body)
-    }
-}
-
-/// Hands a 3xx back as the response instead of following it.
-final class RedirectRefusal: NSObject, URLSessionTaskDelegate, Sendable {
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest) async -> URLRequest? {
-        nil
     }
 }

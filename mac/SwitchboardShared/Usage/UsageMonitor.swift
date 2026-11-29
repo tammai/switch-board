@@ -68,8 +68,10 @@ actor UsageMonitor {
         return tracker.update(readings)
     }
 
-    /// Stores a reading unless it repeats the last one stored for its account and source.
+    /// Stores a reading unless it repeats the last one stored for its account and source. Orca's readings come from
+    /// the store already (`OrcaSync` writes them), so they are never stored again.
     private func store(_ reading: UsageSnapshot) async {
+        guard reading.source != .orca else { return }
         await seedFromVault(reading.accountId, around: reading.fetchedAt)
         let sourceKey = SourceKey(accountId: reading.accountId, source: reading.source)
         let key = ReadingKey(reading)

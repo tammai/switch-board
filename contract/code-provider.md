@@ -37,7 +37,9 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
 - **K1.6** Switches, reconciles (K3), Orca syncs and pointer repairs run one at a time, in call order; one that is
   waiting starts only when the one before it has finished. The app reads Orca only through
   `CodeProvider.syncOrca`/`pollOrca` (which run `OrcaSync` inside this queue), so the pointer and the active state
-  have one owner. → `CodeSwitchFailureTests`, `ProviderReviewR1Tests`
+  have one owner. This is enforced: the first provider to run an `OrcaSync` claims it, and its Orca reads can't then
+  be made around the queue (B4.7); a second provider's sync and reconcile do nothing (reconcile → `unchanged`).
+  → `CodeSwitchFailureTests`, `ProviderReviewR1Tests`, `Wiring/TicketTests` › OrcaSyncOwnerTests
 - **K1.7** After every switch that passed K1.1, and after every Orca selection a reconcile or an Orca sync applies,
   every `outcomes()` stream gets one outcome: the account, its config dir (nil = System default), the origin and
   whether it succeeded, in the order the steps ran. Each stream is read by its own task, so an observer may start
@@ -68,14 +70,14 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
   no baseline is taken from a selection a push may replace. A failed read changes nothing.
   → `OrcaReconcileTests`
 - **K3.2** Switchboard's change is the newer one when the active Code state was not set by Orca and the newest
-  successful Code `SwitchEvent` is a native switch to the active account (Orca didn't get it). Then, when the active
-  account is System default or an Orca-owned account still listed by Orca, it is selected in Orca (unless Orca
+  successful Code `SwitchEvent` (one store query, however many other events came after it) is a native switch to the
+  active account (Orca didn't get it). Then, when the active account is System default or an Orca-owned account still listed by Orca, it is selected in Orca (unless Orca
   already has it) and an event (`via` orca, from = to = the active account) records the delivery, so it is not
   pushed again and a later change in Orca wins; the list is then read again and handed to `OrcaSync` as its baseline.
   A failed push is logged as a failed event and tried again at the next reconcile. A Switchboard-owned active
   account can't be selected in Orca: nothing is pushed and Orca's selection is left as it is. An Orca-owned active
   account that Orca no longer lists isn't pushed; K3.3 follows Orca's selection instead. → `OrcaReconcileTests`,
-  `ProviderReviewR2Tests`
+  `ProviderReviewR2Tests`, `Wiring/TicketTests` › PendingPushWindowTests
 - **K3.3** Otherwise Orca's selection is the newer one (Orca had Switchboard's last change, or made the last change
   itself, or nothing is stored yet). When it is known, names System default or a listed Orca account with a profile,
   and differs from the active account, the pointer is written and then the active state with `changedBy: orca`,
@@ -104,7 +106,8 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
 - **K5.1** Whether a profile's credentials item exists is asked with a Keychain query that returns no data,
   attributes or reference and forbids user interaction (an `LAContext` with `interactionNotAllowed`): a locked
   Keychain fails with an error, which is reported, never shown as a prompt **[verify S1]**. Status checks and adoption use it and never read
-  the secret. → `ProfileTicketTests`
+  the secret. Every `KeychainClient` answers `itemExists` itself; the protocol has no default that reads the secret.
+  → `ProfileTicketTests`, `Wiring/TicketTests` › KeychainExistsRequiredTests
 - **K5.2** A status check for a stored account is `ok` only when the signed-in login is that account's: the same
   account UUID and organisation (no organisation counts as one value) when the account has an account UUID; else
   (an Orca-owned account: Orca gives no account UUID) the same email ignoring case, and the same organisation when the
@@ -113,7 +116,11 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
   checked (P4.4). → `ProfileTicketTests`
 - **K5.3** An account hidden because it was removed in Orca never blocks adopting the same login as `duplicate`. If it
   holds the same account UUID and organisation, it gives up its account UUID when the new account is stored, so the
-  store's identity rule (C1.4) admits the new account; its id and history stay. → `ProfileTicketTests`
+  store's identity rule (C1.4) admits the new account; its id and history stay. The release, the new account and its
+  profile are one store transaction: a write refused part way stores none of them and the hidden account keeps its
+  UUID. Only a row still hidden when the transaction runs gives its UUID up; one restored in Orca since it was read
+  keeps it, and the adoption is refused (`duplicateAccount`). → `ProfileTicketTests`, `Wiring/TicketTests` ›
+  AdoptTransactionTests, `Wiring/ReviewR1Tests` › AdoptTransactionRaceTests
 
 ## K6 No secrets
 - **K6.1** After switches, an add and status checks with a seeded credentials item, no byte of the secret is in the
