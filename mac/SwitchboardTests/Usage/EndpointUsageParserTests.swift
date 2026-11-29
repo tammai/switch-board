@@ -28,7 +28,7 @@ private func parse(_ data: Data) -> UsageSnapshot {
     @Test func extraUsageIsKeptAsJSONText() throws {
         let snapshot = parse(try usageFixture("endpoint.full.json"))
         let text = try #require(snapshot.extraUsage)
-        let object = jsonObject(text)
+        let object = usageJSONObject(text)
         #expect(object["is_enabled"] as? Bool == true)
         #expect(object["monthly_limit"] as? Int == 5000)
         #expect(object["used_credits"] as? Int == 150)

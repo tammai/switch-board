@@ -4,18 +4,18 @@ import Testing
 
 @Suite struct UsageWindowTests {
     @Test func usedPercentageAndUtilizationReadTheSameFigure() {
-        #expect(UsageFields.percent(jsonObject(#"{"used_percentage": 72.5}"#)) == 72.5)
-        #expect(UsageFields.percent(jsonObject(#"{"utilization": 72.5}"#)) == 72.5)
-        #expect(UsageFields.percent(jsonObject(#"{"utilization": 41}"#)) == 41)
+        #expect(UsageFields.percent(usageJSONObject(#"{"used_percentage": 72.5}"#)) == 72.5)
+        #expect(UsageFields.percent(usageJSONObject(#"{"utilization": 72.5}"#)) == 72.5)
+        #expect(UsageFields.percent(usageJSONObject(#"{"utilization": 41}"#)) == 41)
     }
 
     @Test func usedPercentageWinsOverUtilization() {
-        #expect(UsageFields.percent(jsonObject(#"{"used_percentage": 10, "utilization": 90}"#)) == 10)
+        #expect(UsageFields.percent(usageJSONObject(#"{"used_percentage": 10, "utilization": 90}"#)) == 10)
     }
 
     @Test func zeroAndHundredAreValidFigures() {
-        #expect(UsageFields.percent(jsonObject(#"{"used_percentage": 0}"#)) == 0)
-        #expect(UsageFields.percent(jsonObject(#"{"used_percentage": 100}"#)) == 100)
+        #expect(UsageFields.percent(usageJSONObject(#"{"used_percentage": 0}"#)) == 0)
+        #expect(UsageFields.percent(usageJSONObject(#"{"used_percentage": 100}"#)) == 100)
     }
 
     @Test(arguments: [
@@ -29,7 +29,7 @@ import Testing
         #"{"utilization": [50]}"#
     ])
     func invalidFigureIsUnknownNeverZero(_ text: String) {
-        #expect(UsageFields.percent(jsonObject(text)) == nil)
+        #expect(UsageFields.percent(usageJSONObject(text)) == nil)
     }
 
     @Test func nonFiniteFigureIsUnknown() {
@@ -46,7 +46,7 @@ import Testing
     }
 
     @Test func resetFromParsedJSONNumbersReadsTheSame() {
-        let object = jsonObject(#"{"s": 1764414000, "ms": 1764414000000}"#)
+        let object = usageJSONObject(#"{"s": 1764414000, "ms": 1764414000000}"#)
         #expect(UsageFields.date(object["s"]) == fiveHourReset)
         #expect(UsageFields.date(object["ms"]) == fiveHourReset)
     }
@@ -59,7 +59,7 @@ import Testing
     }
 
     @Test func windowCarriesFigureAndReset() {
-        let window = UsageFields.window(jsonObject(#"{"utilization": 41, "resets_at": 1764414000}"#))
+        let window = UsageFields.window(usageJSONObject(#"{"utilization": 41, "resets_at": 1764414000}"#))
         #expect(window == UsageWindow(pct: 41, resetsAt: fiveHourReset))
     }
 }

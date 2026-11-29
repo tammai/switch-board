@@ -7,27 +7,27 @@ private struct FeedRig {
     let home: TempHome
     let clock = FakeClock(usageEpoch)
     let configDir: URL
-    let feed: StatusLineFeed
+    let feed: StatusLineUsageProvider
 
     init() throws {
         home = try TempHome()
         configDir = home.url.appendingPathComponent(
             "Library/Application Support/Switchboard/claude-profiles/acc-1/home", isDirectory: true)
-        feed = StatusLineFeed(root: home.root, clock: clock)
+        feed = StatusLineUsageProvider(root: home.root, clock: clock)
     }
 
     var target: UsageTarget { UsageTarget(accountId: "acc-1", configDir: configDir, pollInterval: 300) }
 
     /// Writes the feed fixture for `forDir`, with `edit` applied to its object.
     func writeFixture(forDir: URL? = nil, _ edit: (inout [String: Any]) -> Void = { _ in }) throws {
-        var object = jsonObject(String(data: try usageFixture("statusline-feed.json"), encoding: .utf8) ?? "")
+        var object = usageJSONObject(String(data: try usageFixture("statusline-feed.json"), encoding: .utf8) ?? "")
         object["configDir"] = (forDir ?? configDir).path
         edit(&object)
         try write(JSONSerialization.data(withJSONObject: object), forDir: forDir ?? configDir)
     }
 
     func write(_ data: Data, forDir: URL) throws {
-        let file = StatusLineFeed.fileURL(root: home.root, configDir: forDir)
+        let file = StatusLineUsageProvider.fileURL(root: home.root, configDir: forDir)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: file)
     }
@@ -54,7 +54,7 @@ private struct FeedRig {
         let digest = SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
         let expected = rig.home.root.switchboardDir
             .appendingPathComponent("usage/\(digest.prefix(16)).json")
-        #expect(StatusLineFeed.fileURL(root: rig.home.root, configDir: rig.configDir).path == expected.path)
+        #expect(StatusLineUsageProvider.fileURL(root: rig.home.root, configDir: rig.configDir).path == expected.path)
     }
 
     @Test func pathSpellingsHashTheSame() throws {
@@ -65,9 +65,9 @@ private struct FeedRig {
             URL(fileURLWithPath: home.url.path + "/Cafe\u{0301}/home"),
             URL(fileURLWithPath: home.url.path + "/Caf\u{00E9}/./x/../home")
         ]
-        let expected = StatusLineFeed.fileURL(root: home.root, configDir: plain)
+        let expected = StatusLineUsageProvider.fileURL(root: home.root, configDir: plain)
         for spelling in spellings {
-            #expect(StatusLineFeed.fileURL(root: home.root, configDir: spelling) == expected)
+            #expect(StatusLineUsageProvider.fileURL(root: home.root, configDir: spelling) == expected)
         }
     }
 

@@ -27,7 +27,7 @@ func fakeAccessToken() -> String {
 }
 
 /// A JSON object from text.
-func jsonObject(_ text: String) -> [String: Any] {
+func usageJSONObject(_ text: String) -> [String: Any] {
     (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
 }
 

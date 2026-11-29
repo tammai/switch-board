@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// Reads the per-config-dir files the statusLine wrapper writes (contract U2). [verify S6]
-struct StatusLineFeed: UsageProvider {
+struct StatusLineUsageProvider: UsageProvider {
     let root: FileSystemRoot
     let clock: any WallClock
 

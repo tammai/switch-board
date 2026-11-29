@@ -225,7 +225,7 @@ private func storedCount(_ vault: Vault) async throws -> Int {
 @Suite struct StatusLineFeedHardeningTests {
     private struct Rig {
         let home: TempHome
-        let feed: StatusLineFeed
+        let feed: StatusLineUsageProvider
         let target: UsageTarget
         let file: URL
     }
@@ -233,9 +233,9 @@ private func storedCount(_ vault: Vault) async throws -> Int {
     private func rig() throws -> Rig {
         let home = try TempHome()
         let configDir = home.url.appendingPathComponent("profile/home", isDirectory: true)
-        let file = StatusLineFeed.fileURL(root: home.root, configDir: configDir)
+        let file = StatusLineUsageProvider.fileURL(root: home.root, configDir: configDir)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        return Rig(home: home, feed: StatusLineFeed(root: home.root, clock: FakeClock(usageEpoch)),
+        return Rig(home: home, feed: StatusLineUsageProvider(root: home.root, clock: FakeClock(usageEpoch)),
                    target: UsageTarget(accountId: "a", configDir: configDir, pollInterval: 300), file: file)
     }
 
