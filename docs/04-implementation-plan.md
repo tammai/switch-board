@@ -243,6 +243,13 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
   **Left for F8:** fill `UsageTarget.configDirPath` from `CodeProfile.configDir`; add `CodeProvider.triggerOrcaSync`
   (there is no trigger path once the sync is claimed, ticket CR-6); without a token a Keychain read happens on
   every refresh (CR-8), so cache "no token" for the refresh interval.
+- **F8** contract is `contract/app.md` (A1–A6); record `docs/sdlc/changes/` (the popover change). `AppModel`
+  (`@MainActor @Observable`, no SwiftUI) in `SwitchboardShared/App/` is the composition root; views are in
+  `mac/Switchboard/UI/`. The Sessions tab is `mac/Switchboard/UI/RunningSessionsListView.swift`: **F9 replaces that
+  file** and owns `mac/Switchboard/UI/Sessions*`, `mac/Switchboard/Sessions*/**` and
+  `mac/SwitchboardShared/App/Sessions*`. Launch safety (A-rules) must keep holding: opening the dashboard installs
+  nothing and signals nothing. `KeyboardShortcuts` is not in `project.yml`; global shortcuts are out of F9's scope
+  (in-panel keys ↑↓ ↩ ⌘M use SwiftUI/AppKit key handling).
 - **Lesson from wave 2:** two features each defined the statusLine feed (same file name, same type name, slightly
   different hashing), and the branch stopped building when both were merged. Before you add a type or a file, grep
   the tree for the name; before you define a format another feature reads or writes, look for it in `contract/`.
