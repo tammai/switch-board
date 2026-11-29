@@ -18,6 +18,41 @@
       "class": "seeded",
       "sha256": "380397409b7aba5c35b3ab280573e3cae79a8d37f94bbea0547cb9ae191900a7",
       "template": "builtin:invariants"
+    },
+    ".claude/rules/sdlc.md": {
+      "class": "generated",
+      "sha256": "94af27e344df43bd1fd31cd247e73126bb0dfac83d9cb08d271a5a7ea4134733",
+      "template": "templates/project/rules/sdlc.md"
+    },
+    ".claude/rules/sdlc-code-style.md": {
+      "class": "generated",
+      "sha256": "404dca28241b74e1061f71cb4a1b6e395fe536441cf3d1d70f30061979a9af78",
+      "template": "templates/project/rules/code-style.md"
+    },
+    ".claude/rules/sdlc-tests.md": {
+      "class": "generated",
+      "sha256": "cfc5b574ae5cbfc897077166ca8b875bd3fe6b2241e58c82e95588f1f4209cef",
+      "template": "templates/project/rules/tests.md"
+    },
+    ".claude/rules/sdlc-migrations.md": {
+      "class": "generated",
+      "sha256": "04160d31c2a571523ca1790feac8c3cd3d97dd6ea54fdcdf603b3d349acc946b",
+      "template": "templates/project/rules/migrations.md"
+    },
+    ".claude/rules/sdlc-sensitive.md": {
+      "class": "generated",
+      "sha256": "a4d2c8962f8046d5a6049dd2e4da296be2821c18f4d157e6fa3c78209372db7b",
+      "template": "templates/project/rules/sensitive.md"
+    },
+    ".claude/rules/sdlc-ci.md": {
+      "class": "generated",
+      "sha256": "4bf8289b4dd9bd9dbddbe7abf2cb242d2c364db71d9d1af975f599ea7715e61d",
+      "template": "templates/project/rules/ci.md"
+    },
+    ".claude/rules/sdlc-ui.md": {
+      "class": "generated",
+      "sha256": "d06281a523df396458298663f51762737151f4f0432fecbb6eb556ed70f162dc",
+      "template": "templates/project/rules/ui.md"
     }
   },
   "merged": {},
@@ -32,7 +67,8 @@
       "stack",
       "skeleton",
       "commands",
-      "ci"
+      "ci",
+      "rules"
     ],
     "complete": false
   },
