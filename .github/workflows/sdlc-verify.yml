@@ -31,6 +31,8 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
+      - name: "mac · tools"
+        run: brew install xcodegen swiftlint
       - name: "mac · install"
         working-directory: mac
         run: |
