@@ -1,0 +1,18 @@
+orca account list
+
+Usage: orca account list [--agent claude|codex|opencode|devin|antigravity] [--json]
+
+List managed agent accounts on this Orca host
+
+Options:
+  --help                 Show this help message
+  --json                 Emit machine-readable JSON
+  --agent <id>           Account provider: claude, codex, opencode, devin, or antigravity
+
+Notes:
+  Lists the accounts on this machine with the ids `orca account select` and `orca account rm` accept. `system` is the provider's own sign-in outside Orca.
+  `--environment` / `--pairing-code` are rejected rather than ignored; run it on the host whose accounts you want to see.
+
+Examples:
+  $ orca account list
+  $ orca account list --agent claude
