@@ -1,0 +1,51 @@
+{
+  "scaffold_version": "3.17.0",
+  "hosts": [
+    "claude-code"
+  ],
+  "files": {},
+  "merged": {},
+  "migrations": {
+    "applied": [],
+    "skipped": {}
+  },
+  "setup": {
+    "kind": "greenfield",
+    "completed_steps": [
+      "detect",
+      "stack",
+      "skeleton",
+      "commands"
+    ],
+    "complete": false
+  },
+  "declined": [],
+  "command_runs": {
+    "mac": {
+      "install": {
+        "command": "make install",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-11-29T11:42:32Z"
+      },
+      "lint": {
+        "command": "make lint",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-11-29T11:42:35Z"
+      },
+      "build": {
+        "command": "make build",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-11-29T11:42:36Z"
+      },
+      "test": {
+        "command": "make test",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-11-29T11:42:44Z"
+      }
+    }
+  }
+}
