@@ -1,0 +1,56 @@
+{
+  "min_plugin_version": "3.17.0",
+  "project": {
+    "kind": "greenfield",
+    "stack": [
+      "swift"
+    ]
+  },
+  "docs_dir": "docs/sdlc",
+  "packages": [
+    {
+      "name": "mac",
+      "path": "mac",
+      "stack": "swift",
+      "commands": {
+        "install": "make install",
+        "test": "make test",
+        "lint": "make lint",
+        "typecheck": null,
+        "build": "make build"
+      }
+    }
+  ],
+  "areas": {
+    "ui": [
+      "mac/Switchboard/**/*View*.swift",
+      "mac/Switchboard/UI/**",
+      "mac/SwitchboardWidget/**"
+    ],
+    "tests": [
+      "mac/SwitchboardTests/**",
+      "contract/fixtures/**"
+    ],
+    "migrations": [
+      "contract/schema.sql",
+      "mac/**/Migrations/**"
+    ],
+    "sensitive": [
+      "mac/**/{Vault,Keychain,SafeFS,Profiles,Integrations,Providers,Backends}/**",
+      "mac/**/*{Keychain,Credential,Token,Secret}*"
+    ]
+  },
+  "prd": "docs/SPEC.md",
+  "design": "builtin",
+  "deploy": {
+    "target": "none",
+    "environments": [],
+    "runbook": "knowledge/runbooks/deploy.md"
+  },
+  "done": [
+    "Finished items are ticked in docs/01-plan.md",
+    "Decisions are logged in docs/log.md",
+    "Behaviour changes land in contract/ first"
+  ],
+  "review_rounds": 2
+}
