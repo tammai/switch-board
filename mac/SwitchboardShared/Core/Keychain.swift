@@ -1,0 +1,59 @@
+import Foundation
+import Security
+
+/// A Keychain secret; prints as `<redacted>` and can't be encoded, so it never reaches a log or the store.
+public struct SecretValue: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    private let data: Data
+
+    /// Wraps secret bytes.
+    public init(_ data: Data) {
+        self.data = data
+    }
+
+    /// Gives the secret bytes to `body` only.
+    public func withData<R>(_ body: (Data) throws -> R) rethrows -> R {
+        try body(data)
+    }
+
+    public var description: String { Redaction.placeholder }
+    public var debugDescription: String { Redaction.placeholder }
+}
+
+/// Read-only Keychain access: Switchboard never adds, changes or deletes an item (constitution I).
+public protocol KeychainClient: Sendable {
+    /// The generic-password item for exactly this service and account, or nil if there is none.
+    func readGenericPassword(service: String, account: String) async throws -> SecretValue?
+}
+
+/// A Keychain error other than "not found".
+public struct KeychainError: Error, Equatable {
+    /// The `OSStatus` the Keychain returned.
+    public let status: Int32
+}
+
+/// The real Keychain (may show the system's access prompt); tests use a fake instead.
+public struct SystemKeychainClient: KeychainClient {
+    /// The login Keychain of the current user.
+    public init() {}
+
+    public func readGenericPassword(service: String, account: String) async throws -> SecretValue? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        switch status {
+        case errSecSuccess:
+            guard let data = result as? Data else { throw KeychainError(status: errSecDecode) }
+            return SecretValue(data)
+        case errSecItemNotFound:
+            return nil
+        default:
+            throw KeychainError(status: status)
+        }
+    }
+}
