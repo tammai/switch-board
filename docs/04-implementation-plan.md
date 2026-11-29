@@ -165,6 +165,25 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
    branch, and your report gives: branch and commit, AC list with test results, review verdicts, decisions,
    deviations, every `[verify]` point you left, and anything blocked.
 
+## 4a. Notes from merged features (read before you start)
+
+- **F0** `contract/orca.md` is the only source for Orca shapes. No `needsSignIn` or label field exists:
+  `usageMetadata.failureKind: "stale-token"` means usage unknown, not "signed out". `activeAccountId: null` is
+  System default. Profile home is `accounts[].home`. Usage is only in the unfiltered `orca account list --json`.
+  Errors are `{ok:false,error:{code,message}}` with exit 1.
+- **F1** public API is listed in `docs/sdlc/changes/2026-11-29-l-core-foundation.md`; use it, don't rebuild it:
+  `FileSystemRoot`, `KeychainClient`/`SecretValue`, `ProcessRunner`, `HTTPClient`, `WallClock` (the clock protocol;
+  not `Clock`), `AppLog` (always redacted), `Vault` actor and its records, `SafeFS`, `Pointer`, and the test
+  support in `mac/SwitchboardTests/Support/` (`TempHome`, `FakeKeychain`, `FakeProcessRunner`, `FakeHTTPClient`,
+  `FakeClock`). Vault methods are `internal`; every feature lives in the same module, so that is enough.
+- **Redaction never parses secret values** (`knowledge/decisions/2026-11-redaction-no-value-parsing.md`): from the
+  first secret key on a line to end of line, plus a linear bare-token pass. Do not add value-parsing regexes
+  anywhere; log through `AppLog`. Six security rounds were spent learning this.
+- **Open tickets handed to you:** F4: `ProcessRunner` has no cancellation or timeout; add one where `orca` is
+  called. F5: the shell function must quote the pointer's content and treat it as data, never evaluate it. F5 and
+  F1's `SafeFS`: a rollback must never remove something the backup recorded as absent if it is the user's symlink.
+- `docs/sdlc/recurring-defects.md` lists defects reviews found before; check your code against it as you write.
+
 ## 5. After this run (Tam)
 
 1. Review `integration/phase-1`, then merge it into `main`.

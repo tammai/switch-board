@@ -13,6 +13,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 
 ## Decisions
 - [decisions/scaling-roadmap.md](decisions/scaling-roadmap.md) — growth steps and their triggers; a met trigger sizes a change L
+- [decisions/2026-11-redaction-no-value-parsing.md](decisions/2026-11-redaction-no-value-parsing.md) — redaction cuts to end of line, never parses values
 - [../docs/orca-learnings.md](../docs/orca-learnings.md) — what Orca's source taught: profile routing, Keychain naming, usage, CLI
 - [../docs/log.md](../docs/log.md) — dated product and design decisions
 

@@ -22,7 +22,7 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 ## Phase 1 — macOS core + Claude Code
 - [ ] Xcode project (XcodeGen; app + widget + shared framework), SwiftLint, tests, `CLAUDE.md`
 - [ ] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
-- [ ] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
+- [x] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
 - [ ] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
 - [ ] `BackendResolver` + `OrcaBackend` (CLI, RPC behind version check) + `NativeBackend`
 - [ ] `OrcaSync` (subscribe → polling fallback, diff + debounce)
