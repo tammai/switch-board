@@ -20,6 +20,8 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 ## Gotchas
 - [gotchas/resolving-symlinks-is-not-realpath.md](gotchas/resolving-symlinks-is-not-realpath.md) — Foundation strips /private; compare paths with realpath(3)
 
+- [gotchas/shell-script-traps.md](gotchas/shell-script-traps.md) — fish string output and sh closed-stdin traps in hook scripts
+
 ## Runbooks
 - [../docs/02-runbook.md](../docs/02-runbook.md) — repo setup, spikes, build and test, backup and restore
 - [../docs/03-playbook.md](../docs/03-playbook.md) — decision rules for switching, sessions, Orca, usage, config edits

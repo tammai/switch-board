@@ -8,3 +8,6 @@ One line per defect: what it looks like, then the severity.
 - Two dependent store writes without a transaction leave a row that blocks every retry. High.
 - An actor method that awaits mid-way is re-entered and applies the same change twice (duplicate rows). High.
 - An absent key read as the same thing as an explicit null picks a default the source never chose. High.
+- A hook or feed spools an untrusted payload to disk before filtering it. High.
+- An owned file is written through a symlink found in its place. High.
+- An uninstall removes empty containers the user already had. Medium.

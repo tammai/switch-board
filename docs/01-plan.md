@@ -27,7 +27,7 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [x] `BackendResolver` + `OrcaBackend` (CLI; RPC not built, gate off until S10 confirms it) + `NativeBackend`
 - [x] `OrcaSync` (30 s polling, diff + debounce; subscribe waits for the RPC)
 - [ ] `CodeProvider`: switch = Orca select (if owned) + pointer write; add account flow
-- [ ] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained
+- [x] `Integrations`: shell hook, VS Code env, statusLine feed, session hooks — each install/uninstall, opt-in, chained (built and tested on a temp `HOME` only; installing into the real files is the gate below)
 - [ ] `Sessions`: registry from hooks, restart planner (Restart / New only / Ask)
 - [ ] `Usage`: Orca → statusLine → endpoint poller (Retry-After, proxy) → Desktop token
 - [ ] `GlassStyle` helper (Liquid Glass on 26+, materials fallback) + appearance/accessibility environment handling per `DESIGN.md`
