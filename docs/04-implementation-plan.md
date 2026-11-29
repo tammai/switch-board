@@ -139,8 +139,10 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
    dispatches an `sdlc:` review agent you don't have, start a general subagent on `opus` with that agent's file
    (`agents/code-reviewer.md`, `agents/ui-reviewer.md`) as its instructions. Never start `autopilot.py`.
 2. **Unattended.** Nobody answers questions. Take the flow's recommendation at every stop it lets autopilot take;
-   L approves its own plan as the flow describes. A real blocker (a held item of §1, a contradiction with the
-   spec, a review still failing at the round cap) is reported with `worker_done` as blocked, with the exact
+   L approves its own plan as the flow describes. **Review has no cap (Tam, 2026-11-29: "fix until pass"):** keep
+   doing fix rounds, test-first, each followed by a re-review, until every review ends `VERDICT: PASS`; never waive
+   a finding. When the round-cap hook stops you, `ask` the coordinator with the open finding ids; the standing
+   answer is "one more fix round". A real blocker (a held item of §1, a contradiction with the spec) is reported with `worker_done` as blocked, with the exact
    question; ask the coordinator through Orca's `ask` only when the answer could come from this plan.
 3. **Branch and commit.** Work on the branch your worktree was created with. Ship ends at the local commit: no
    push, no PR, no merge. Commit messages end with `Co-Authored-By: Claude <noreply@anthropic.com>` naming the
