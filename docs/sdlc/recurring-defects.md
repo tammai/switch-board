@@ -18,3 +18,6 @@ One line per defect: what it looks like, then the severity.
 - The last re-check before a destructive action tests only freshness (idle, pid), not the safety rules. Medium.
 - A wrapper delegate that forwards every selector it doesn't handle hands the caller every decision it meant to keep (redirects, trust); forward an allowlist. High.
 - A transaction that saves whole rows read before earlier awaits undoes concurrent updates; write only the changed column, conditionally. Medium.
+- An event stream's observer awaits a long step (a restart waiting up to *Max wait*) inside its `for await` loop, so every later event waits and can't join or retarget the work under way. High.
+- A write to a user's file is gated on "not uninstalled" instead of "installed": a needs-attention state (hand edit, unfinished install) gets overwritten. High.
+- A "seen stopped" flag that any non-running check result sets (a timeout, a setting turned off) lets a later step act as if the other app had restarted. Medium.

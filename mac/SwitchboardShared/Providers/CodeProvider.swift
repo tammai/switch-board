@@ -57,6 +57,8 @@ actor CodeProvider {
     /// Claims the `OrcaSync` this provider runs, so nothing else reads Orca through it (contract K1.6); private, so
     /// only this file's queued steps hold it.
     private let orcaSyncOwner = OrcaSyncOwner()
+    /// The debounced Orca sync waiting to run (`triggerOrcaSync`).
+    var pendingTrigger: Task<Void, Never>?
 
     init(root: FileSystemRoot, vault: Vault, resolver: BackendResolver, profiles: ProfileManager,
          clock: any WallClock, log: AppLog = AppLog(category: "code-provider")) {

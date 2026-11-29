@@ -34,16 +34,30 @@ struct KeychainUsageTokenProvider: UsageTokenProvider {
     /// The environment `$USER` is read from.
     let environment: [String: String]
     let log: AppLog
+    /// With a clock, a read that found no token is remembered for the target's poll interval (contract U4.1).
+    let clock: (any WallClock)?
+    private let noToken = NoTokenMemo()
 
     init(keychain: any KeychainClient, home: URL, environment: [String: String],
-         log: AppLog = AppLog(category: "usage")) {
+         log: AppLog = AppLog(category: "usage"), clock: (any WallClock)? = nil) {
         self.keychain = keychain
         self.home = home
         self.environment = environment
         self.log = log
+        self.clock = clock
     }
 
     func token(for target: UsageTarget) async -> UsageToken? {
+        let key = target.accountId + "\u{0}" + (target.configDir?.path ?? "")
+        if let clock, noToken.holds(key, now: clock.now()) { return nil }
+        let token = await read(target)
+        if let clock, token == nil {
+            noToken.remember(key, until: clock.now().addingTimeInterval(target.pollInterval))
+        }
+        return token
+    }
+
+    private func read(_ target: UsageTarget) async -> UsageToken? {
         do {
             let secret: SecretValue?
             if target.accountId == Account.systemId {
@@ -61,5 +75,19 @@ struct KeychainUsageTokenProvider: UsageTokenProvider {
             log.error("usage token of \(target.accountId) not read: \(error)")
             return nil
         }
+    }
+}
+
+/// Keys whose last Keychain read found no token, each until a time; holds no secret.
+private final class NoTokenMemo: @unchecked Sendable {
+    private let lock = NSLock()
+    private var until: [String: Date] = [:]
+
+    func holds(_ key: String, now: Date) -> Bool {
+        lock.withLock { until[key].map { now < $0 } ?? false }
+    }
+
+    func remember(_ key: String, until date: Date) {
+        lock.withLock { until[key] = date }
     }
 }

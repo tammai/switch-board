@@ -58,6 +58,11 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
   sync reads nothing), so the pointer never follows a switch that failed and no newer change is overwritten by the
   old rollback. → `ProviderReviewR1Tests`, `ProviderReviewR2Tests`
 
+- **K1.10** `triggerOrcaSync(sync:)` asks for one Orca sync soon: it waits `OrcaSync.defaultDebounceSeconds` (2 s)
+  on the provider's clock, then runs one `syncOrca` in the queue (K1.6). Triggers inside that wait join the pending
+  one; a trigger after the wait has ended starts a new one. It works after the claim (B4.7), unlike
+  `OrcaSync.trigger`, and reads nothing when Orca doesn't run. → `App/AppOrcaTests` › TriggerOrcaSyncTests
+
 ## K2 System default
 - **K2.1** The account list always holds System default, first, and it is never removable. Orca-owned accounts are
   not removable from Switchboard either (removing them happens in Orca); only Switchboard-owned ones are. Hidden
@@ -83,6 +88,12 @@ account. This file continues `contract/provider-behaviour.md` (C1–C5), `contra
   and differs from the active account, the pointer is written and then the active state with `changedBy: orca`,
   as `OrcaSync` would (B4.4). An unknown selection, or an id that isn't a listed account, changes nothing.
   → `OrcaReconcileTests`
+
+- **K3.4** `reconcileWithOrca(sync:pushPending:)` with `pushPending: false` (the app's reconcile when Orca is
+  already running at launch) never calls `orca account select`: a change K3.2 would push is left pending and Orca's
+  selection is not followed (as K3.2's Switchboard-owned case), so the next reconcile with `pushPending: true` (the
+  app's, when it sees Orca start while it runs) still pushes it. Everything else is as K3.1–K3.3.
+  → `App/AppOrcaTests` › AppOrcaTests, `App/LaunchSafetyTests`
 
 ## K4 Adding an account (`AddAccountFlow`)
 - **K4.1** Phases: `idle` → `waitingForSignIn` → `added` | `refused` | `failed` | `cancelled`. `start` runs only in
