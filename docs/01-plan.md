@@ -5,7 +5,7 @@ Status legend: `[ ]` todo · `[x]` done · `[!]` approval gate (stop and ask Tam
 ## Phase 0 — Spikes on macOS
 Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now only *confirm* behaviour already implemented in Orca (`data/orca-learnings.md`).
 
-- [ ] **S10 Orca** (first) — Orca userData path; `orca account list --json` shape (accounts, active id, usage, needsSignIn, profile home or how to derive it); `orca account select` incl. `system`; RPC `accounts.subscribe` over the socket in `orca-runtime.json` (auth token, message format); minimum Orca version. Write `contract/orca.md`.
+- [ ] **S10 Orca** (first; read-only half done 2026-11-29 → `contract/orca.md`, Orca 1.4.281; `orca account select`, RPC and Orca-quit behaviour still open) — Orca userData path; `orca account list --json` shape (accounts, active id, usage, needsSignIn, profile home or how to derive it); `orca account select` incl. `system`; RPC `accounts.subscribe` over the socket in `orca-runtime.json` (auth token, message format); minimum Orca version. Write `contract/orca.md`.
 - [ ] **S1 Profiles + Keychain** — create a profile with `CLAUDE_CONFIG_DIR`, log in, confirm the Keychain item name/account rules and alias spellings; read identity from the profile; Keychain access prompt for a non-sandboxed Swift app.
 - [ ] **S3 Usage endpoint** — confirm response shape against Orca's parser; record fixtures; observe 429 / Retry-After behaviour.
 - [ ] **S6 statusLine feed** — Claude ≥ 2.1.80 `rate_limits` in the statusLine payload; wrapper that records them per config dir and then runs the user's own statusLine unchanged.
