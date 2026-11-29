@@ -2,10 +2,11 @@
 # Generated from the commands in .sdlc/config.json: the same commands verify.py runs.
 name: sdlc verify
 
+# Disabled 2026-11-30 at Tam's request: builds and tests run locally only (`cd mac && make install lint build test`).
+# GitHub's newest stable Xcode (26.6, Swift 6.3.3) crashes compiling the app; this project builds with Xcode 27.
+# Run by hand from the Actions tab once a runner image ships Xcode 27.
 on:
-  pull_request:
-  push:
-    branches: [main, master]
+  workflow_dispatch:
 
 concurrency:
   group: sdlc-verify-${{ github.ref }}
