@@ -21,7 +21,7 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 
 ## Phase 1 — macOS core + Claude Code
 - [ ] Xcode project (XcodeGen; app + widget + shared framework), SwiftLint, tests, `CLAUDE.md`
-- [ ] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
+- [x] `contract/`: behaviour spec, `schema.sql`, fixtures, `orca.md`
 - [x] `Vault` (GRDB, read-only Keychain client), `SafeFS` (atomic write, marked blocks, backups), `Pointer`
 - [x] `Profiles`: create, share-links (never replace user-owned), identity, keychain naming + aliases
 - [x] `BackendResolver` + `OrcaBackend` (CLI; RPC not built, gate off until S10 confirms it) + `NativeBackend`
@@ -32,8 +32,8 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [x] `Usage`: Orca → statusLine → endpoint poller (Retry-After, proxy) → Desktop token (Desktop token is a stub, [verify S5]; sources are wired together in F10)
 - [x] `GlassStyle` helper (Liquid Glass on 26+, materials fallback) + appearance/accessibility environment handling per `DESIGN.md` (built; never looked at, the app was not launched)
 - [x] Popover (5 tabs), notifications (built and unit-tested; never looked at, the app was not launched)
-- [ ] **Sessions dashboard**: tab + pop-out `NSPanel`, grouping/filters/search, row actions (focus, move, stop, copy resume, reveal), bulk move, "needs you" badge and notifications
-- [ ] Tests: temp `HOME`, fake Keychain, fake `orca` CLI, fixture payloads
+- [x] **Sessions dashboard**: tab + pop-out `NSPanel`, grouping/filters/search, row actions (focus, move, stop, copy resume, reveal), bulk move, "needs you" badge and notifications (built and unit-tested; never looked at; no title/model/context/cost, no git branch, no focus from a needs-you notification)
+- [x] Tests: temp `HOME`, fake Keychain, fake `orca` CLI, fixture payloads (798 tests)
 - [!] Gate: installing integrations into Tam's real `~/.zshrc`, Claude `settings.json`, VS Code settings
 
 ## Phase 2 — macOS Claude Desktop

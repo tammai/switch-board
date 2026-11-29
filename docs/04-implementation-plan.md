@@ -257,8 +257,31 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
 
 ## 5. After this run (Tam)
 
-1. Review `integration/phase-1`, then merge it into `main`.
-2. Run the held spikes (S1, S3, S4, S5, S6, S8, S9, S11, and S10's `orca account select`) with the runbook; update
-   `SPEC.md` and `contract/` where they contradict what was built.
-3. Decide the Phase 1 gate: installing integrations into the real `~/.zshrc`, Claude `settings.json` and VS Code
-   settings.
+State on 2026-11-30: F0–F10 are merged into `integration/phase-1`; `make lint`, `make build` (debug and release)
+and `make test` (798 tests, 161 suites) pass there. `main` holds only the docs, the sdlc setup and the skeleton.
+Each feature's record is under `docs/sdlc/changes/`; decisions by date are in `docs/log.md`.
+
+1. **Look at the app.** It has never been launched. Nothing visual is checked: appearances, accessibility
+   settings, the popover layout, the Sessions panel toolbar, the menu bar icon, notification buttons, ⌘1–5, ⌘M
+   against Minimize, VoiceOver. Launching is safe by test (contract/app.md A-rules), but it is your first run.
+2. **Run the held spikes** with `docs/02-runbook.md` and correct `SPEC.md`/`contract/` where they disagree with
+   what was built: S1 (Keychain names, aliases, `oauthAccount` keys, no-prompt existence query), S3 (usage
+   endpoint), S5 (Desktop token), S6 (statusLine payload and feed), S8 (shell function incl. fish, VS Code setting
+   key), S9 (hooks payload, `--resume` across config dirs, shared `projects/`), S10 (`orca account select` output,
+   RPC, Orca quit, minimum version, what stale-token means), S11 (AppleScript focus, Notification hook). Every such
+   point is marked `[verify S<n>]` in code and contracts.
+3. **Accept or undo the trust-anchor edits**: change files edited after Review began in F1 (AC-005), F2, F3
+   (AC-006), F6 (AC-006, AC-007), F7, F10 (AC-001, AC-002). Reviews ran past the configured cap on your instruction
+   ("fix until pass"); nothing was waived.
+4. **Decide:** (a) the Phase 1 gate, installing integrations into the real `~/.zshrc`, Claude `settings.json` and
+   VS Code settings; (b) F8's question whether an Orca push about 30 s after a login-time launch counts as "on
+   launch"; (c) F3's CR-3, a stale statusLine reading can hide the endpoint's auth_error; (d) F6's
+   NOTPUSHABLE-STICKY; (e) SPEC §4d's "needs sign-in" row, since Orca exposes no such flag; (f) the `usage_endpoint`
+   setting (default off) added to `docs/schema.md`; (g) the UI reviews' proposed `DESIGN.md` additions; (h) F5's
+   SEC-004, copies of your settings files kept outside backup rotation; (i) whether logic stays in
+   `SwitchboardShared` once the sandboxed widget links it.
+5. **Not built in Phase 1:** Orca live sync over the socket (polling every 30 s instead); session title, git
+   branch, model, context, cost; global shortcuts (`KeyboardShortcuts` not added); Open Terminal / VS Code as; Run
+   doctor; focusing a session from a needs-you notification; the widget target. Open tickets are in each change
+   file's `## Review`.
+6. Then review `integration/phase-1` and merge it into `main`.
