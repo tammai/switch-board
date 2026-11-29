@@ -7,7 +7,8 @@
 --   * Booleans are INTEGER 0/1.
 -- Settings keys (table settings, value = JSON): use_orca, show_session_titles, sessions_panel_on_top, on_switch,
 --   restart_max_wait_sec, share_history, notify_thresholds, notify_on_orca_switch, orca_poll_sec,
---   endpoint_poll_active_min, endpoint_poll_inactive_min, widget_privacy, launch_at_login.
+--   endpoint_poll_active_min, endpoint_poll_inactive_min, widget_privacy, launch_at_login,
+--   usage_endpoint (false: the endpoint source, which reads Claude's Keychain token, is off; contract U4.4).
 --   A missing or malformed value means that setting's default (docs/schema.md "Settings").
 
 CREATE TABLE account (

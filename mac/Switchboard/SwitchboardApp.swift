@@ -1,13 +1,35 @@
+import AppKit
 import SwiftUI
 import SwitchboardShared
 
 @main
 struct SwitchboardApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
     var body: some Scene {
-        MenuBarExtra(SwitchboardInfo.name, systemImage: "person.2.circle") {
-            Text(SwitchboardInfo.name)
-                .padding()
+        MenuBarExtra {
+            PopoverView(model: delegate.model)
+        } label: {
+            MenuBarLabel(state: delegate.model.menuBarIcon)
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// Builds the model once and launches it; notification answers come back through it.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let notifier = UserNotifier()
+    private(set) lazy var model = AppModel.live(notifier: notifier, loginItem: LoginItem())
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        notifier.activate { [weak self] action, payload in
+            Task { @MainActor in await self?.model.handleNotificationAction(action, payload: payload) }
+        }
+        Task { await model.launch() }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        model.shutdown()
     }
 }

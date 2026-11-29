@@ -67,6 +67,9 @@ held spike must confirm; code behind it fails safe (unknown shape → `unknown`,
     never the default item). A Keychain error or an item that isn't Claude's credentials JSON
     (`claudeAiOauth.accessToken`, `expiresAt` in ms) gives no token, so no request (U3.1). **[verify S1, S3]**
     → `Wiring/UsageWiringTests` › KeychainUsageTokenProviderTests
+    Built with a clock, it remembers a read that gave no token, per account and config dir, until the target's poll
+    interval has passed, and asks the Keychain again only then; a token that was found is never kept.
+    → `App/AppUsageTests` › NoTokenCacheTests
 - **U4.2** Poll interval = `endpointPollActiveMin` while the account has running sessions, else
   `endpointPollInactiveMin`, at least 1 minute. A reading older than 2 intervals is `stale` (exactly 2 is still
   fresh). → `Usage/UsageSourceChainTests` › UsageStalenessTests
@@ -75,6 +78,11 @@ held spike must confirm; code behind it fails safe (unknown shape → `unknown`,
   a restart each source's newest stored row of the last 8 days counts as its last stored. An Orca reading is never
   stored by the usage monitor: `OrcaSync` stored it (B5.4). → `Usage/UsageMonitorTests`, `Usage/UsageReviewFixTests`,
   `Wiring/UsageWiringTests` › OrcaUsageProviderTests
+
+- **U4.4** The endpoint source reads Claude Code's Keychain token, so it is opt-in: setting `usage_endpoint`
+  (default off, Settings › Usage "Poll the usage endpoint"). While it is off the app's chain skips the endpoint, so no
+  Keychain secret is read and no request is sent; the other sources run as before. → `App/AppUsageTests` ›
+  EndpointOptInTests, `App/LaunchSafetyTests`
 
 ## U5 Threshold events
 - **U5.1** Per account and window (5-hour, 7-day), a fresh figure rising to or past a threshold of

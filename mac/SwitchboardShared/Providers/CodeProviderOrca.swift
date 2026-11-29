@@ -3,9 +3,25 @@ import Foundation
 // Latest change wins when Orca starts (contract K3).
 extension CodeProvider {
     /// Call when Orca is seen running (launch, Orca launch), before polling starts: pushes Switchboard's newer
-    /// selection to Orca, or follows Orca's newer one.
-    func reconcileWithOrca(sync: OrcaSync) async -> ReconcileResult {
-        await enqueue { await self.runReconcile(sync: sync) }
+    /// selection to Orca, or follows Orca's newer one. `pushPending: false` never selects in Orca (contract K3.4).
+    func reconcileWithOrca(sync: OrcaSync, pushPending: Bool = true) async -> ReconcileResult {
+        await enqueue { await self.runReconcile(sync: sync, pushPending: pushPending) }
+    }
+
+    /// One Orca sync after the debounce wait, in the queue; triggers during the wait join it (contract K1.10).
+    func triggerOrcaSync(sync: OrcaSync) -> Task<Void, Never> {
+        if let pendingTrigger { return pendingTrigger }
+        let task = Task {
+            try? await self.clock.sleep(seconds: OrcaSync.defaultDebounceSeconds)
+            await self.endTriggerWait()
+            _ = await self.syncOrca(sync: sync)
+        }
+        pendingTrigger = task
+        return task
+    }
+
+    private func endTriggerWait() {
+        pendingTrigger = nil
     }
 
     private enum Pending {
@@ -15,7 +31,7 @@ extension CodeProvider {
         case notPushable
     }
 
-    private func runReconcile(sync: OrcaSync) async -> ReconcileResult {
+    private func runReconcile(sync: OrcaSync, pushPending: Bool) async -> ReconcileResult {
         guard await claimOrca(sync) else { return .unchanged }
         guard await repairNow() else { return .readFailed }
         guard let backend = await runningOrca() else { return .orcaNotRunning }
@@ -40,6 +56,9 @@ extension CodeProvider {
             return .readFailed
         }
         switch pending {
+        case .push(_, let selection) where !pushPending && list.selection != selection:
+            // Left pending for a reconcile that may push; following Orca now would undo the user's newer change.
+            return .unchanged
         case .push(let account, let selection):
             return await push(account, selection: selection, list: list, backend: backend, sync: sync)
         case .notPushable:

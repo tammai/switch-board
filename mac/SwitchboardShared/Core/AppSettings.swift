@@ -39,6 +39,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var widgetPrivacy = WidgetPrivacy.labelsOnly
     /// Start at login.
     public var launchAtLogin = false
+    /// Poll the usage endpoint, which reads Claude Code's token from the Keychain (contract U4.4).
+    public var usageEndpoint = false
 
     /// The defaults.
     public init() {}
@@ -63,5 +65,6 @@ public struct AppSettings: Codable, Sendable, Equatable {
         endpointPollInactiveMin = value(.endpointPollInactiveMin, defaults.endpointPollInactiveMin)
         widgetPrivacy = value(.widgetPrivacy, defaults.widgetPrivacy)
         launchAtLogin = value(.launchAtLogin, defaults.launchAtLogin)
+        usageEndpoint = value(.usageEndpoint, defaults.usageEndpoint)
     }
 }
