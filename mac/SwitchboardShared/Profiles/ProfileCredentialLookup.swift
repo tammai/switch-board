@@ -32,4 +32,14 @@ struct ProfileCredentialLookup: Sendable {
         }
         return nil
     }
+
+    /// The service of the first alias that has an item, asked without reading the secret (contract K5.1), or nil.
+    func existingService(configDir: URL) async throws -> String? {
+        let account = ClaudeKeychainNaming.accountName(environment: environment)
+        for alias in ClaudeKeychainNaming.pathAliases(configDir: configDir, home: home) {
+            let service = ClaudeKeychainNaming.service(forConfigDir: alias)
+            if try await keychain.itemExists(service: service, account: account) { return service }
+        }
+        return nil
+    }
 }
