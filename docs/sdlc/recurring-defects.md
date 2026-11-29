@@ -4,3 +4,5 @@ One line per defect: what it looks like, then the severity.
 
 - Redaction that parses where a secret value ends (a regex over quotes, encodings or delimiters) leaks the value's tail or backtracks exponentially. High.
 - A rollback that removes whatever the backup recorded as absent deletes the user's own symlink. High.
+- A managed-path check that looks only at the last path components lets a symlinked parent redirect writes. High.
+- Two dependent store writes without a transaction leave a row that blocks every retry. High.

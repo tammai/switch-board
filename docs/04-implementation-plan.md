@@ -182,6 +182,14 @@ bar and "needs you" chip (the only two custom glass elements), menu bar badge, k
 - **Open tickets handed to you:** F4: `ProcessRunner` has no cancellation or timeout; add one where `orca` is
   called. F5: the shell function must quote the pointer's content and treat it as data, never evaluate it. F5 and
   F1's `SafeFS`: a rollback must never remove something the backup recorded as absent if it is the user's symlink.
+- **F2** contract is `contract/profiles.md` (P1–P5); API in `docs/sdlc/changes/2026-11-29-m-profiles.md`:
+  `ProfileManager` actor, `ClaudeKeychainNaming`, `ProfileCredentialLookup`, `ProfileIdentity`, `ProfileSharing`.
+  An unknown identity counts as `needs_sign_in`. Config dirs compare by `realpath`
+  (`knowledge/gotchas/resolving-symlinks-is-not-realpath.md`).
+- **Tickets handed to F6:** (a) add an attributes-only existence query to `KeychainClient` (real client: no
+  `kSecReturnData`, so no Keychain prompt) and use it in `ProfileCredentialLookup`'s existence check; this edit to
+  F1's and F2's files is authorised. (b) Profile status should compare the signed-in login with the stored account.
+  (c) A login removed in Orca must not block a native re-add of the same account.
 - `docs/sdlc/recurring-defects.md` lists defects reviews found before; check your code against it as you write.
 
 ## 5. After this run (Tam)

@@ -18,7 +18,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [../docs/log.md](../docs/log.md) — dated product and design decisions
 
 ## Gotchas
--
+- [gotchas/resolving-symlinks-is-not-realpath.md](gotchas/resolving-symlinks-is-not-realpath.md) — Foundation strips /private; compare paths with realpath(3)
 
 ## Runbooks
 - [../docs/02-runbook.md](../docs/02-runbook.md) — repo setup, spikes, build and test, backup and restore
