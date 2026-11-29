@@ -26,3 +26,10 @@
   - Orca integration is concrete: documented `orca account list --json` / `select`; RPC `accounts.subscribe` for sync. Orca-owned accounts share Orca's profile home, so terminals and Orca agents use one config dir.
 - Change (Tam): **Sessions dashboard** — popover tab that pops out into a floating panel; lists running sessions (account, project, title, state incl. "needs you", where, model/context/cost) with Focus, Move to account (per-session resume), Stop, bulk move; menu bar badge for sessions needing input. Assumption: pop-out panel keeps the menu-bar-only rule (no Dock icon). Spike S11 added.
 - Design canvas made (5 screens, native macOS look). Design spec `results/DESIGN.md`: Light, Dark, Liquid Glass per Apple HIG (macOS 26), Clear/Tinted, Reduce Transparency, Increase Contrast, Reduce Motion, widget rendering modes; macOS 14–15 fallback. Glass limited to the bulk-action bar and "needs you" chip.
+
+## 2026-11-29 (Claude Code)
+- Pack imported into the repo (`CLAUDE.md`, `docs/`). sdlc set up: full mode, solo checks, design mode builtin (`docs/DESIGN.md` is the system), PRD = `docs/SPEC.md`, deploy none, review rounds 2, Definition of Done = plan ticked + log updated + contract first.
+- Skeleton: `mac/project.yml` (app, `SwitchboardShared`, tests), `mac/Makefile` as the project's commands. Xcode is used through `DEVELOPER_DIR` because `xcode-select` points at the Command Line Tools; `xcodegen` and `swiftlint` installed with Homebrew. Widget target waits for Phase 3.
+- Decision (Tam): the unattended run does read-only Phase 0 observations and all of Phase 1 on fakes; every real-machine gate and every secret-reading spike is held. The Phase 0 review gate is relaxed for fake-only code. Plan: `docs/04-implementation-plan.md`.
+- Decision: non-UI logic lives in `SwitchboardShared` so tests run unhosted and never launch the app. Revisit at Phase 3 (sandboxed widget).
+- Decision: finished features collect on `integration/phase-1`; merging into `main` stays with Tam.
