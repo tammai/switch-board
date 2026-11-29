@@ -130,7 +130,14 @@
       "template": "templates/project/hookify/sdlc-ui-hardcoded-values.md"
     }
   },
-  "merged": {},
+  "merged": {
+    ".claude/settings.json": [
+      "Bash(make install:*)",
+      "Bash(make test:*)",
+      "Bash(make lint:*)",
+      "Bash(make build:*)"
+    ]
+  },
   "migrations": {
     "applied": [],
     "skipped": {}
@@ -144,7 +151,9 @@
       "commands",
       "ci",
       "rules",
-      "guardrails"
+      "guardrails",
+      "lint",
+      "allowlist"
     ],
     "complete": false
   },
