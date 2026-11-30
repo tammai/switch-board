@@ -88,8 +88,9 @@ actor DesktopProvider {
         onStep = hook
     }
 
-    /// Switches Claude Desktop to `accountId`'s saved login (D3.2).
-    func switchTo(accountId: String, confirmed: Bool, origin: ChangedBy) async throws {
+    /// Switches Claude Desktop to `accountId`'s saved login (D3.2); with `keepingUnsaved`, a live login no saved
+    /// account owns goes into the switch's backup instead of refusing the switch.
+    func switchTo(accountId: String, confirmed: Bool, origin: ChangedBy, keepingUnsaved: Bool = false) async throws {
         try begin()
         defer { busy = false }
         try await requireAccount(accountId)
@@ -97,12 +98,12 @@ actor DesktopProvider {
               login.status == .ready else { throw DesktopError.noSnapshot }
         let active = try await store { try await self.vault.activeState(.desktop)?.accountId }
         if active == accountId { return }
-        try await checkSwitch(to: login, active: active)
+        try await checkSwitch(to: login, active: active, keepingUnsaved: keepingUnsaved)
         let wasRunning = try await quitIfRunning(confirmed: confirmed)
         let journalCleared: Bool
         do {
             // Claude may write its files as it quits, so every rule is checked again before the first write.
-            try await checkSwitch(to: login, active: active)
+            try await checkSwitch(to: login, active: active, keepingUnsaved: keepingUnsaved)
             journalCleared = try await swap(from: active, to: accountId, origin: origin)
         } catch {
             await reopenAfterFailure(wasRunning: wasRunning, error)
@@ -186,7 +187,7 @@ actor DesktopProvider {
     }
 
     /// A switch's checks (D3.2); a target snapshot in an unknown shape marks its login `needs_update` (D2.2).
-    private func checkSwitch(to login: DesktopLogin, active: String?) async throws {
+    private func checkSwitch(to login: DesktopLogin, active: String?, keepingUnsaved: Bool) async throws {
         try files.checkShape(of: files.dataDir, named: "Claude's data folder")
         do {
             try files.checkShape(of: try files.snapshotFolder(login.accountId), named: "the saved login")
@@ -197,7 +198,9 @@ actor DesktopProvider {
             log.error("desktop: the saved login of \(login.accountId) isn't in a known shape")
             throw error
         }
-        if active == nil, files.hasLogin(in: files.dataDir) { throw DesktopError.currentLoginNotSaved }
+        if active == nil, !keepingUnsaved, files.hasLogin(in: files.dataDir) {
+            throw DesktopError.currentLoginNotSaved
+        }
     }
 
     /// D3.1: true when Claude ran and has now quit.
