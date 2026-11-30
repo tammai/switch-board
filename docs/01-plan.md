@@ -46,7 +46,9 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 
 ## Phase 4 — macOS polish
 - [ ] Run the `DESIGN.md` §13 QA matrix; app icon in Icon Composer (Default/Dark/Clear/Tinted)
-- [ ] Usage tab sparklines, Activity tab, global shortcuts, launch at login, doctor/repair (Claude, Claude Code, Orca versions)
+- [x] Usage tab sparklines, Activity tab, launch at login (built in F8; never looked at, the app was not launched)
+- [x] Global shortcuts: ⌃⌥⌘C popover, ⌃⌥⌘S Sessions panel, ⌃⌥⌘1–9 switch Code, recorders in Settings (`KeyboardShortcuts` 3.1.0; contract A7; never pressed, the app was not launched)
+- [ ] Doctor/repair (Claude, Claude Code, Orca versions)
 - [ ] Developer ID signing + notarization  [!] gate
 
 ## Phase 5 — Windows (WinUI 3)

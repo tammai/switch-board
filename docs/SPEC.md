@@ -134,7 +134,7 @@ No main window, no Dock icon (`LSUIElement`); one `MenuBarExtra` popover (`.wind
 4. **Activity** — last 20 switches with results (Desktop entries offer *Restore*).
 5. **Settings** — Use Orca when available (+ state), On switch (Restart / New sessions only / Ask) + Max wait, integrations (shell, VS Code, statusLine feed, session hooks, shared history), thresholds, launch at login, shortcuts, widget privacy, *Run doctor*, Quit.
 
-**Shortcuts:** ⌥⌘C popover; ⌥⌘S Sessions panel; ⌥⌘1–9 switch Code to account N; in the panel ↑↓ select, ↩ focus, ⌘M move.
+**Shortcuts:** ⌃⌥⌘C popover; ⌃⌥⌘S Sessions panel; ⌃⌥⌘1–9 switch Code to account N (each changeable in Settings; three modifiers so no common app shortcut is taken); in the panel ↑↓ select, ↩ focus, ⌘M move.
 
 **Widget (WidgetKit)** — small: one account's 5-hour ring, reset, weekly %, tap opens popover; medium: up to 3 accounts with *Switch* buttons; large: up to 6 accounts with status and data age. Reads only the app's snapshot (no secrets, no network); stale → greyed with age; app not running → *Open Switchboard*; labels only by default.
 

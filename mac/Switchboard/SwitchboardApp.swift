@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.activate { [weak self] action, payload in
             Task { @MainActor in await self?.model.handleNotificationAction(action, payload: payload) }
         }
+        GlobalShortcuts.register(model: model)
         Task { await model.launch() }
     }
 

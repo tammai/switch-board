@@ -4,11 +4,37 @@ import Foundation
 extension AppModel {
     /// Switches Claude Code from the popover or a notification; a refusal or failure is posted (A3.2).
     public func switchCode(to accountId: String) async {
+        await switchCode(to: accountId, origin: .switchboard)
+    }
+
+    /// *Switch Code to account N*: the N-th row of the Accounts tab, as listed once launched (contract A7.2, A7.3).
+    public func switchCode(toListPosition position: Int) async {
+        let launched = await launchedServices() != nil
+        let notification: AppNotification
+        if !launched {
+            let reason = if case .failed(let text) = launchState { text } else { "Switchboard hasn't started." }
+            notification = AppNotifications.shortcutFailed(position: position, error: reason)
+        } else if let running = switchingAccountId {
+            notification = AppNotifications.alreadySwitching(to: label(running))
+        } else if accounts.isEmpty {
+            // System default is always listed, so no rows means the store couldn't be read.
+            notification = AppNotifications.shortcutFailed(position: position,
+                                                           error: "Switchboard couldn't read its accounts.")
+        } else if !accounts.indices.contains(position - 1) {
+            notification = AppNotifications.noAccount(position: position, listed: accounts.count)
+        } else {
+            await switchCode(to: accounts[position - 1].id, origin: .shortcut)
+            return
+        }
+        await deps.notifier.post(notification)
+    }
+
+    private func switchCode(to accountId: String, origin: ChangedBy) async {
         guard let services = await launchedServices(), switchingAccountId == nil else { return }
         switchingAccountId = accountId
         defer { switchingAccountId = nil }
         do {
-            try await services.provider.switchTo(accountId: accountId, origin: .switchboard)
+            try await services.provider.switchTo(accountId: accountId, origin: origin)
             message = nil
         } catch {
             let text = Self.describe(switchError: error)

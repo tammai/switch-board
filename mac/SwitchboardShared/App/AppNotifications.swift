@@ -47,6 +47,25 @@ enum AppNotifications {
                         actionTitles: [:], payload: [:])
     }
 
+    /// A7.3: a shortcut that didn't switch; its own id, so it never replaces the last switch summary.
+    static let shortcutId = "shortcut"
+
+    static func noAccount(position: Int, listed: Int) -> AppNotification {
+        shortcut("No account \(position)", "Switchboard lists \(listed) account\(listed == 1 ? "" : "s").")
+    }
+
+    static func alreadySwitching(to label: String) -> AppNotification {
+        shortcut("Already switching", "Wait for the switch to \(label) to finish.")
+    }
+
+    static func shortcutFailed(position: Int, error: String) -> AppNotification {
+        shortcut("Couldn't switch to account \(position)", error)
+    }
+
+    private static func shortcut(_ title: String, _ body: String) -> AppNotification {
+        AppNotification(id: shortcutId, title: title, body: body, actions: [], actionTitles: [:], payload: [:])
+    }
+
     static let desktopSwitchId = "desktop-switch"
 
     /// D6.3: a Desktop switch that worked.

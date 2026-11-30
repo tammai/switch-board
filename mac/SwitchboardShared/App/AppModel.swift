@@ -48,7 +48,7 @@ public final class AppModel {
     public internal(set) var message: String?
     public internal(set) var addAccountStatus: String?
     public internal(set) var isWaitingForSignIn = false
-    /// The account a popover switch is running for; nil when none runs.
+    /// The account a popover, notification or shortcut switch is running for; nil when none runs.
     public internal(set) var switchingAccountId: String?
     public internal(set) var isRefreshing = false
     /// A Desktop operation waiting for the user to agree to quit Claude (contract D6.2).

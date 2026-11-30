@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 import SwiftUI
 import SwitchboardShared
 
@@ -53,6 +54,17 @@ struct SettingsView: View {
                         .font(.caption).foregroundStyle(.secondary)
                     Divider()
                     toggle("Notify when Orca switches the account", \.notifyOnOrcaSwitch)
+                }
+                section("Shortcuts") {
+                    ForEach(GlobalShortcut.all) { shortcut in
+                        HStack {
+                            Text(shortcut.title)
+                            Spacer()
+                            KeyboardShortcuts.Recorder(for: GlobalShortcuts.name(shortcut))
+                                .accessibilityLabel(shortcut.title)
+                        }
+                        if shortcut != GlobalShortcut.all.last { Divider() }
+                    }
                 }
                 section("General") {
                     Toggle("Launch at login", isOn: Binding(
