@@ -39,9 +39,11 @@ enum DesktopError: Error, Equatable, Sendable {
 enum DesktopSwapStep: Equatable, Sendable {
     case journalWritten
     case itemMoved(String)
-    case outgoingSaved
     case itemCopied(String)
     case activeSaved
+    /// The outgoing account's snapshot was moved to its previous copy; the new one isn't in place yet.
+    case outgoingMovedAside
+    case outgoingSaved
     case journalRemoved
 }
 
@@ -126,7 +128,7 @@ actor DesktopProvider {
         do {
             try preflight()
             guard await !app.isRunning() else { throw DesktopError.claudeRunning }
-            try files.replaceSnapshot(accountId, from: files.dataDir, keepingOld: true)
+            try files.replaceSnapshot(accountId, from: files.dataDir)
             let now = clock.now()
             let folder = try files.snapshotFolder(accountId).path
             try await store {
@@ -215,8 +217,8 @@ actor DesktopProvider {
         return true
     }
 
-    /// D3.2/D3.5 from the backup on: moves the live login out, saves it as `from`'s, copies `target`'s in (nil:
-    /// none). Returns whether the journal was removed.
+    /// D3.2/D3.5 from the backup on: moves the live login out, copies `target`'s in (nil: none), stores the active
+    /// account, then saves the moved items as `from`'s (D2.4). Returns whether the journal was removed.
     private func swap(from: String?, to target: String?, origin: ChangedBy) async throws -> Bool {
         guard await !app.isRunning() else { throw DesktopError.claudeRunning }
         let backup = try files.createBackup()
@@ -227,17 +229,12 @@ actor DesktopProvider {
             try? FileManager.default.removeItem(at: backup.folder)
             throw error
         }
-        var moved: [String] = []
-        var activeChanged = false
+        var progress = SwapProgress()
         do {
             try step(.journalWritten)
             try files.moveIntoBackup(backup) { name in
-                moved.append(name)
+                progress.moved.append(name)
                 try step(.itemMoved(name))
-            }
-            if let from {
-                try files.replaceSnapshot(from, from: backup.folder, keepingOld: false)
-                try step(.outgoingSaved)
             }
             if let target {
                 let snapshot = try files.snapshotFolder(target)
@@ -245,10 +242,16 @@ actor DesktopProvider {
                 guard files.sameItems(files.dataDir, snapshot) else { throw DesktopError.verifyFailed }
             }
             try await setActive(target, changedBy: origin)
-            activeChanged = true
+            progress.activeChanged = true
             try step(.activeSaved)
+            // Last, so a failure before it never touches the outgoing snapshot. With no login items live there is
+            // nothing to save, and the outgoing account keeps its saved one.
+            if let from, !progress.moved.isEmpty {
+                try files.saveOutgoing(from, in: backup) { try step(.outgoingMovedAside) }
+                try step(.outgoingSaved)
+            }
         } catch {
-            try await rollback(backup, journal: journal, moved: moved, activeChanged: activeChanged, cause: error)
+            try await rollback(backup, journal: journal, progress: progress, cause: error)
         }
         var cleared = true
         do {
@@ -258,20 +261,32 @@ actor DesktopProvider {
             cleared = false
         }
         try? step(.journalRemoved)
+        if cleared { files.finishOutgoing(in: backup) }
         files.pruneBackups()
         return cleared
     }
 
+    /// How far a swap got before it failed.
+    private struct SwapProgress {
+        var moved: [String] = []
+        var activeChanged = false
+    }
+
     /// D3.3: puts the previous login back and throws what the user is told.
-    private func rollback(_ backup: DesktopBackup, journal: DesktopJournal, moved: [String], activeChanged: Bool,
+    private func rollback(_ backup: DesktopBackup, journal: DesktopJournal, progress: SwapProgress,
                           cause: any Error) async throws -> Never {
         let from = journal.activeAccountId
         let target = journal.targetAccountId
         let reason = (cause as? DesktopError) ?? .ioFailure("a step failed")
         log.error("desktop: \(target.map { "switch to \($0)" } ?? "sign-in reset") failed (\(reason)); putting back")
         do {
-            try files.putBack(backup, moved: moved)
-            if activeChanged { try await setActive(from, changedBy: .switchboard) }
+            // The live login goes back even when the snapshot undo fails; the kept journal lets the next launch
+            // finish that undo.
+            var undoFailure: (any Error)?
+            do { try files.undoOutgoing(in: backup, of: from) } catch { undoFailure = error }
+            try files.putBack(backup, moved: progress.moved)
+            if progress.activeChanged { try await setActive(from, changedBy: .switchboard) }
+            if let undoFailure { throw undoFailure }
             try files.removeJournal()
         } catch {
             log.error("desktop: the previous login couldn't be put back (\(error)); backup \(backup.id) kept")
@@ -302,7 +317,10 @@ actor DesktopProvider {
 extension DesktopProvider {
     /// Finishes an operation a previous run left half done (D4.2).
     func recoverInterruptedOperation() async -> DesktopRecovery {
-        guard files.hasJournal else { return .nothing }
+        guard files.hasJournal else {
+            files.sweepOutgoingLeftovers()
+            return .nothing
+        }
         guard let journal = files.readJournal(), let backup = files.backup(id: journal.backupId) else {
             log.error("desktop: an interrupted operation's journal or backup can't be read; left in place")
             return .unreadable
@@ -315,6 +333,7 @@ extension DesktopProvider {
             try files.checkShape(of: files.dataDir, named: "Claude's data folder")
             try files.checkShape(of: backup.folder, named: "the Desktop backup")
             files.sweepTempCopies(in: files.dataDir)
+            try files.undoOutgoing(in: backup, of: journal.activeAccountId)
             try files.putBack(backup, moved: try files.movedItems(in: backup))
             try await setActive(journal.activeAccountId, changedBy: .switchboard)
             try files.removeJournal()

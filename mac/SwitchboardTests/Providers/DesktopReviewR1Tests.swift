@@ -52,7 +52,7 @@ import Testing
 
     // SEC-002 / CR-002
     @Test func recoveryKeepsALoginSignedInAfterTheInterruptionInsteadOfDeletingIt() async throws {
-        let harness = try await interrupted(at: .outgoingSaved)
+        let harness = try await interrupted(at: .itemMoved("IndexedDB"))
         try Kit.write(["Cookies": "cookie-signed-in-later", "WebStorage/1/data": "web-later"], in: harness.dataDir)
 
         #expect(await harness.provider.recoverInterruptedOperation() == .restored)

@@ -21,6 +21,7 @@ import Testing
         -> [(DesktopSwapStep, TempHome)] {
         let harness = try Kit()
         try await harness.standardSetup()
+        try Kit.write(["Cookies": "older-a"], in: harness.home.root.desktopPreviousDir.appendingPathComponent(Kit.idA))
         let captures = Captures()
         let home = harness.home
         await harness.provider.setOnStep { step in try captures.capture(step, from: home) }
@@ -42,7 +43,15 @@ import Testing
             #expect(try await harness.desktopActive() == Kit.idA, "at \(step)")
             #expect(!FileManager.default.fileExists(atPath: home.root.desktopJournalFile.path), "at \(step)")
             #expect(try await harness.desktopEvents().first?.result == .restored, "at \(step)")
+            expectOutgoingUntouched(harness, at: step)
         }
+    }
+
+    /// D2.4: after recovery, A's snapshot and its previous copy are as before the operation.
+    private func expectOutgoingUntouched(_ harness: Kit, at step: DesktopSwapStep) {
+        #expect(Kit.files(in: harness.snapshotDir(Kit.idA)) == ["Cookies": "stale-a"], "at \(step)")
+        let previous = harness.home.root.desktopPreviousDir.appendingPathComponent(Kit.idA)
+        #expect(Kit.files(in: previous) == ["Cookies": "older-a"], "at \(step)")
     }
 
     @Test func aSignInAnotherKilledAtAnyStepIsRestoredAtTheNextLaunch() async throws {
@@ -53,6 +62,7 @@ import Testing
             #expect(await harness.provider.recoverInterruptedOperation() == .restored, "at \(step)")
             #expect(harness.liveLogin == Kit.loginA, "at \(step)")
             #expect(try await harness.desktopActive() == Kit.idA, "at \(step)")
+            expectOutgoingUntouched(harness, at: step)
         }
     }
 
