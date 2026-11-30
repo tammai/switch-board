@@ -12,8 +12,11 @@ struct AccountsView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(model.accounts) { row in
-                        AccountRowView(row: row, switching: model.switchingAccountId) {
+                        AccountRowView(row: row, switching: model.switchingAccountId,
+                                       desktopBusy: model.isDesktopBusy) {
                             Task { await model.switchCode(to: row.id) }
+                        } switchDesktop: {
+                            Task { await model.switchDesktop(to: row.id) }
                         }
                     }
                 }
@@ -27,6 +30,7 @@ struct AccountsView: View {
                 Button("Add account…") { addingAccount.toggle() }
                     .buttonStyle(.bordered)
                     .disabled(model.isWaitingForSignIn)
+                desktopMenu
                 Spacer()
                 if let age = model.dataAge {
                     Text(age).font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -45,6 +49,47 @@ struct AccountsView: View {
                 .help("Refresh")
             }
         }
+        .confirmationDialog(model.desktopConfirmation?.title ?? "", isPresented: confirmationShown,
+                            presenting: model.desktopConfirmation) { question in
+            // The question is passed in: closing the dialog clears the model's copy before the task runs.
+            Button(question.confirmTitle) { Task { await model.confirmDesktopAction(question) } }
+                .keyboardShortcut(.defaultAction)
+            Button("Cancel", role: .cancel) { model.cancelDesktopAction() }
+        } message: { question in
+            Text(question.message)
+        }
+    }
+
+    private var confirmationShown: Binding<Bool> {
+        Binding(get: { model.desktopConfirmation != nil },
+                set: { shown in if !shown { model.cancelDesktopAction() } })
+    }
+
+    /// Saving the Desktop login and starting another Desktop sign-in (contract D3.4, D3.5).
+    private var desktopMenu: some View {
+        let accounts = model.accounts.filter { !$0.isSystem }
+        return Menu("Desktop") {
+            Menu("Save current Desktop login as") {
+                ForEach(accounts) { row in
+                    Button { Task { await model.saveDesktopLogin(as: row.id) } } label: {
+                        // The account Desktop is signed in as now, so a wrong pick is easy to see.
+                        if row.isDesktopActive {
+                            Label(row.label, systemImage: "checkmark")
+                        } else {
+                            Text(row.label)
+                        }
+                    }
+                }
+            }
+            .disabled(accounts.isEmpty)
+            Button("Sign in another account on Desktop…") {
+                Task { await model.signInAnotherDesktopAccount() }
+            }
+        }
+        .fixedSize()
+        .disabled(model.isDesktopBusy)
+        .accessibilityLabel("Claude Desktop logins")
+        .help("Claude Desktop logins")
     }
 
     @ViewBuilder private var addAccount: some View {
@@ -79,12 +124,15 @@ struct AccountsView: View {
     }
 }
 
-/// One account card: identity, usage bars, status and *Switch Code*.
+/// One account card: identity, usage bars, status, *Switch Code* and *Switch Desktop*.
 struct AccountRowView: View {
     let row: AccountRow
     /// The account a switch is running for, if any: every *Switch Code* waits for it.
     let switching: String?
+    /// A Desktop operation is under way: every *Switch Desktop* waits for it.
+    let desktopBusy: Bool
     let switchCode: () -> Void
+    let switchDesktop: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -96,8 +144,11 @@ struct AccountRowView: View {
                     Text(meta).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
+                desktopControl
                 if row.isActive {
-                    Text("Active").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    // Named for its surface, beside the Desktop marker.
+                    Label("Code", systemImage: "terminal")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 } else if switching == row.id {
                     ProgressView().controlSize(.small)
                 } else {
@@ -125,6 +176,25 @@ struct AccountRowView: View {
             if !row.isActive, row.canSwitch, switching == nil {
                 Button("Switch Code to \(row.label)", action: switchCode)
             }
+            if row.canSwitchDesktop, !desktopBusy {
+                Button("Switch Desktop to \(row.label)", action: switchDesktop)
+            }
+        }
+    }
+
+    /// The Desktop marker on the Desktop active account, else *Switch Desktop* when a login is saved (D6.1).
+    @ViewBuilder private var desktopControl: some View {
+        if row.isDesktopActive {
+            Label("Desktop", systemImage: "macwindow")
+                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        } else if row.canSwitchDesktop {
+            Button(action: switchDesktop) {
+                Label("Switch Desktop to \(row.label)", systemImage: "macwindow")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(.bordered)
+            .help("Switch Desktop to \(row.label)")
+            .disabled(desktopBusy)
         }
     }
 

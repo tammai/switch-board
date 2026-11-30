@@ -51,6 +51,10 @@ public final class AppModel {
     /// The account a popover switch is running for; nil when none runs.
     public internal(set) var switchingAccountId: String?
     public internal(set) var isRefreshing = false
+    /// A Desktop operation waiting for the user to agree to quit Claude (contract D6.2).
+    public internal(set) var desktopConfirmation: DesktopConfirmation?
+    /// A Desktop operation is under way; every Desktop control waits for it.
+    public internal(set) var isDesktopBusy = false
 
     let deps: AppDependencies
     let log: AppLog
@@ -94,8 +98,9 @@ public final class AppModel {
     }
 
     /// The app on the real machine.
-    public static func live(notifier: any AppNotifier, loginItem: any LoginItemControlling) -> AppModel {
-        AppModel(dependencies: .live(notifier: notifier, loginItem: loginItem))
+    public static func live(notifier: any AppNotifier, loginItem: any LoginItemControlling,
+                            desktopApp: any DesktopAppControlling) -> AppModel {
+        AppModel(dependencies: .live(notifier: notifier, loginItem: loginItem, desktopApp: desktopApp))
     }
 
     /// Runs the launch steps (contract A1.1); with `startLoops`, then keeps Orca, usage and sessions current.
@@ -116,6 +121,7 @@ public final class AppModel {
         sessionsDashboard.connect(actions: services.actions, restarter: services.restarter)
         settings = (try? await services.vault.settings()) ?? AppSettings()
         await services.provider.repairPointer()
+        showDesktopRecovery(await services.desktop.recoverInterruptedOperation())
         await tickOrca()
         await refreshUsage()
         await reloadSessions()
@@ -182,14 +188,18 @@ public final class AppModel {
         var activeUsage: UsageSnapshot?
         var newest: Date?
         var dashboard: [DashboardAccount] = []
+        let desktopActiveId = try? await vault.activeState(.desktop)?.accountId
         for account in listed {
             let profile = account.id == Account.systemId ? nil : try? await vault.codeProfile(accountId: account.id)
             let usage = await shownUsage(account.id, vault: vault, now: now)
             if account.id == activeAccountId { activeUsage = usage }
             dashboard.append(DashboardAccount.make(account, profile: profile))
             if let fetched = usage?.fetchedAt, usage?.status != .unknown { newest = max(newest ?? fetched, fetched) }
-            rows.append(AccountRow.make(account: account, profileStatus: profile?.status, usage: usage,
-                                        isActive: account.id == activeAccountId, now: now, timeZone: deps.timeZone))
+            var row = AccountRow.make(account: account, profileStatus: profile?.status, usage: usage,
+                                      isActive: account.id == activeAccountId, now: now, timeZone: deps.timeZone)
+            row.applyDesktop(isActive: account.id == desktopActiveId,
+                             login: try? await vault.desktopLogin(accountId: account.id))
+            rows.append(row)
             summaries.append(await summary(account, usage: usage, vault: vault, now: now))
         }
         accounts = rows

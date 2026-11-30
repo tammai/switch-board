@@ -20,7 +20,8 @@ struct SwitchboardApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let notifier = UserNotifier()
-    private(set) lazy var model = AppModel.live(notifier: notifier, loginItem: LoginItem())
+    private(set) lazy var model = AppModel.live(notifier: notifier, loginItem: LoginItem(),
+                                                desktopApp: ClaudeDesktopApp())
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         notifier.activate { [weak self] action, payload in

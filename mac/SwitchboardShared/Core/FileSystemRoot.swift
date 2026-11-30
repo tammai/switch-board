@@ -31,4 +31,14 @@ public struct FileSystemRoot: Sendable, Equatable {
     public var backupsDir: URL { appSupportDir.appendingPathComponent("backups", isDirectory: true) }
     /// Switchboard-owned Claude profiles, `<accountId>/home` each.
     public var profilesDir: URL { appSupportDir.appendingPathComponent("claude-profiles", isDirectory: true) }
+    /// Claude Desktop's data folder (contract D1.1, [verify S4]).
+    var claudeDesktopDataDir: URL {
+        home.appendingPathComponent("Library/Application Support/Claude", isDirectory: true)
+    }
+    /// Saved Claude Desktop logins, `<accountId>/` each (contract D2.1).
+    var desktopSnapshotsDir: URL { appSupportDir.appendingPathComponent("desktop", isDirectory: true) }
+    /// Backups of Claude Desktop's login items, kept apart from config-edit backups (contract D2.3).
+    var desktopBackupsDir: URL { appSupportDir.appendingPathComponent("desktop-backups", isDirectory: true) }
+    /// The journal of a Desktop operation under way (contract D4.1).
+    var desktopJournalFile: URL { appSupportDir.appendingPathComponent("desktop-swap-journal.json") }
 }

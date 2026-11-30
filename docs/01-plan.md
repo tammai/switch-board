@@ -37,8 +37,8 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [!] Gate: installing integrations into Tam's real `~/.zshrc`, Claude `settings.json`, VS Code settings
 
 ## Phase 2 — macOS Claude Desktop
-- [ ] `DesktopProvider`: detect, graceful quit, snapshot/restore, relaunch, verify + auto-restore
-- [ ] Confirmation when a reply/task is running
+- [x] `DesktopProvider`: detect, graceful quit, snapshot/restore, relaunch, verify + auto-restore (built and tested on fakes in a temp HOME; every Claude file fact is [verify S4]; `contract/desktop.md`)
+- [x] Confirmation when a reply/task is running (asks whenever Claude runs: a running reply can't be detected; never looked at, the app was not launched)
 - [!] Gate: first real Desktop swap
 
 ## Phase 3 — macOS widget

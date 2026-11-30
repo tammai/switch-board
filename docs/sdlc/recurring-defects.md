@@ -23,3 +23,8 @@ One line per defect: what it looks like, then the severity.
 - A "seen stopped" flag that any non-running check result sets (a timeout, a setting turned off) lets a later step act as if the other app had restarted. Medium.
 - A setting the view model exposes (show titles, a column's visibility) is tested on the model only, and the view never applies it. High.
 - A toggle styled `.plain` (a filter chip) loses its on-state highlight, so the filter looks off while it hides rows; show the state in text too. High.
+- A crash journal left by an interrupted operation isn't checked before the next operation starts, so the new one overwrites it and its backup is later pruned. High.
+- A put-back or recovery deletes what is live instead of moving it aside, so a login made after the interruption is lost. High.
+- A kept copy (snapshot) is replaced before its backup exists, so a failure after the swap leaves the old copy where the next sweep deletes it; make the backup first and undo the swap on failure. High.
+- A confirmation dialog whose `isPresented` setter cancels the pending action loses it: SwiftUI closes the dialog before the button's Task runs; pass the action with the question. High.
+
