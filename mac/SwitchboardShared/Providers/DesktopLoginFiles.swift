@@ -185,13 +185,13 @@ struct DesktopLoginFiles: Sendable {
 
     // MARK: Snapshots (D2.2)
 
-    /// Replaces `accountId`'s snapshot whole with the login items of `source`; with `keepingOld`, the snapshot it
-    /// replaces goes to a new Desktop backup, made before the swap so a failure leaves the old snapshot in place.
-    func replaceSnapshot(_ accountId: String, from source: URL, keepingOld: Bool) throws {
+    /// Replaces `accountId`'s snapshot whole with the login items of `source`; the snapshot it replaces goes to a new
+    /// Desktop backup, made before the swap so a failure leaves the old snapshot in place.
+    func replaceSnapshot(_ accountId: String, from source: URL) throws {
         let destination = try snapshotFolder(accountId)
         try makePrivateFolder(root.desktopSnapshotsDir)
         sweep(prefix: ".\(accountId).sbtmp-", in: root.desktopSnapshotsDir)
-        let archive = keepingOld && kind(of: destination) != .absent ? try newArchive() : nil
+        let archive = kind(of: destination) != .absent ? try newArchive() : nil
         let temp = root.desktopSnapshotsDir.appendingPathComponent(".\(accountId).sbtmp-\(UUID().uuidString)")
         let swapped: Bool
         do {

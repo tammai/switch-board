@@ -9,6 +9,7 @@
 | statusLine usage feed | `~/.switchboard/usage/<configDirHash>.json` | same under `%USERPROFILE%` |
 | Session registry (from hooks) | `~/.switchboard/sessions/<sessionId>.json` | same |
 | Claude Desktop snapshots | `…/Switchboard/desktop/<accountId>/` (0700) | user-only ACL |
+| Previous Desktop snapshots | `…/Switchboard/desktop-previous/<accountId>/` (0700), one per account, not rotated | same |
 | Backups (config edits) | `…/Switchboard/backups/<timestamp>/` (0700), keep 20 | same |
 | Backups (Desktop swaps) | `…/Switchboard/desktop-backups/<timestamp>/` (0700), keep 10; journal `…/Switchboard/desktop-swap-journal.json` | same |
 | Widget snapshot / switch request | App Group container | Widgets provider storage |

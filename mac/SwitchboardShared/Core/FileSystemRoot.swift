@@ -37,6 +37,8 @@ public struct FileSystemRoot: Sendable, Equatable {
     }
     /// Saved Claude Desktop logins, `<accountId>/` each (contract D2.1).
     var desktopSnapshotsDir: URL { appSupportDir.appendingPathComponent("desktop", isDirectory: true) }
+    /// Each account's previous Desktop snapshot, `<accountId>/`, outside backup rotation (contract D2.4).
+    var desktopPreviousDir: URL { appSupportDir.appendingPathComponent("desktop-previous", isDirectory: true) }
     /// Backups of Claude Desktop's login items, kept apart from config-edit backups (contract D2.3).
     var desktopBackupsDir: URL { appSupportDir.appendingPathComponent("desktop-backups", isDirectory: true) }
     /// The journal of a Desktop operation under way (contract D4.1).

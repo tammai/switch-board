@@ -25,8 +25,25 @@ Each rule names its test (`mac/SwitchboardTests/<Folder>/<File>` › suite).
   the login `needs_update` and refuses. → `Providers/DesktopSaveLoginTests` › DesktopSaveLoginTests, DesktopShapeTests
 - **D2.3** Desktop backups are `~/Library/Application Support/Switchboard/desktop-backups/<yyyyMMdd-HHmmss-SSS>/`
   (0700; a clash takes the next `-NNN`), holding the moved login items and `manifest.json` (`existed`: the item
-  names present before). The newest 10 are kept, never the one a journal (D4.1) names. `backups/` (C3.9) is never
+  names present before), and, when they apply, `displaced/` (D3.3, D4.2), `snapshot/` (D3.4) and `outgoing.json` (D2.4). The newest 10 are kept, never the one a journal (D4.1) names. `backups/` (C3.9) is never
   touched by Desktop operations. → `Providers/DesktopRestoreTests` › DesktopBackupRetentionTests
+- **D2.4** Each account's previous snapshot is `~/Library/Application Support/Switchboard/desktop-previous/<accountId>/`
+  (folder 0700), outside backup rotation. Saving the outgoing account's login on a switch or sign-in (D3.2, D3.5) is
+  the operation's last step: copy the live items (from the backup) to a temp folder beside the snapshot and verify it →
+  write `outgoing.json` into the operation's backup, naming that temp folder, where the older previous copy is parked
+  (`.<id>.old-…`) and where a new snapshot would be set aside on undo → park the older previous copy → rename the
+  snapshot to the previous copy → rename the temp copy in. Nothing is deleted until the journal is removed; then the
+  parked older copy goes. Undo (D3.3, D4.2) reads `outgoing.json` and, safe to rerun after a kill at any point, sets a
+  new snapshot aside if one was put in place, renames the previous copy back to the snapshot and the older copy back
+  to the previous copy (only when the account had a snapshot: the record says so), removes `outgoing.json`, then the
+  leftovers. A record that doesn't parse, names another account than the operation's outgoing one, or names folders
+  that aren't the account's temp names, refuses (`needsUpdate`). Rollback undoes it before putting the live login
+  back; when the undo fails, the live login and active account are still put back, the journal is kept for the next
+  launch to finish the undo, and the error is `restoreFailed`. A launch with no journal removes temp copies, set-aside snapshots and parked older copies a kill left
+  behind. A second save from the same account replaces the previous
+  copy **[verify S4: who is signed in can't be read yet]**. → `Providers/DesktopOutgoingSnapshotTests` ›
+  DesktopOutgoingSnapshotTests, `Providers/DesktopOutgoingUndoTests` › DesktopOutgoingUndoTests,
+  `Providers/DesktopRecoveryTests` › DesktopRecoveryTests
 
 ## D3 Operations
 One `DesktopProvider` runs them, one at a time: a second one while one runs is refused as `busy`. While a journal
@@ -39,26 +56,29 @@ written, so that operation's backup can't be overwritten or pruned. → `Provide
   → `Providers/DesktopQuitTests` › DesktopQuitTests
 - **D3.2 Switch to B.** Needs B's snapshot (`ok`) and, when login items are present, a Desktop active account
   (else `currentLoginNotSaved`). Steps: check shapes (D1.3, D2.2) → quit (D3.1) → create a backup and write the
-  journal (D4.1) → move the live login items into the backup → replace the active account's snapshot with them →
+  journal (D4.1) → move the live login items into the backup →
   copy B's items in (each to a temp name, then renamed; temp copies a kill left behind are removed first) → compare live items with B's snapshot byte for byte →
-  store the Desktop active account B → remove the journal → prune backups → open Claude. The checks run again after
+  store the Desktop active account B → save the moved items as the active account's snapshot (D2.4; with no login
+  items live, its snapshot is left as it is) → remove the journal → prune backups → open Claude. The checks run again after
 Claude has quit, before the first write, since Claude may write its files as it quits. A journal that can't be
 removed after a finished switch is reported as `journalNotRemoved` (the next launch puts the previous login back); D3.5 does the same. Claude is opened again after
 any failure that follows its quit, except `restoreFailed` (the folder is half restored). Stored: `switch_event`
   surface `desktop`, via `native`, result `ok`. Switching to the account already active does nothing.
-  → `Providers/DesktopSwitchTests` › DesktopSwitchTests, `Providers/DesktopShapeTests` › DesktopUnsavedLoginTests
+  → `Providers/DesktopSwitchTests` › DesktopSwitchTests, `Providers/DesktopShapeTests` › DesktopUnsavedLoginTests,
+  `Providers/DesktopOutgoingSnapshotTests` › DesktopOutgoingSnapshotTests
 - **D3.3 Auto-restore.** Any failure after the first move (a copy error, a mismatch on compare, the store refusing
   the active account) moves the copied-in items into the backup's `displaced/` folder (never deleted) and moves the
-  backup's items back; the active account stays, the
-  event is `restored`, Claude is opened and the error is `verifyFailed` (or the failure's own). If putting back
+  backup's items back, the active account stays, and an outgoing save under way is undone (D2.4) before the journal is
+  removed; the event is `restored`, Claude is opened and the error is `verifyFailed` (or the failure's own). If putting back
   fails too: `restoreFailed` naming the backup, which is kept with the journal. → DesktopRestoreTests
 - **D3.4 Save current login as X.** Needs login items present (else `noLogin`). Quit (D3.1) → replace X's snapshot
   with a copy of the live items (D2.2); the snapshot it replaces goes to a new Desktop backup (`snapshot/`), made before the swap; if it can't be kept, the swap is undone and the save refused, so the old snapshot is never lost → compare → `desktop_login` X `ok` → Desktop active account X → open Claude
   if it was running. → DesktopSaveLoginTests
 - **D3.5 Sign in another account.** Login items present need a Desktop active account A (else
-  `currentLoginNotSaved`). Quit (D3.1) → backup and journal → move the live login items into the backup → replace
-  A's snapshot with them → clear the Desktop active account → remove the journal → open Claude, which starts signed
-  out. The user then signs in and uses D3.4. → `Providers/DesktopSaveLoginTests` › DesktopSignInAnotherTests
+  `currentLoginNotSaved`). Quit (D3.1) → backup and journal → move the live login items into the backup → clear the
+  Desktop active account → save them as A's snapshot as D3.2 does (D2.4) → remove the journal → open Claude, which starts signed
+  out. The user then signs in and uses D3.4. → `Providers/DesktopSaveLoginTests` › DesktopSignInAnotherTests,
+  `Providers/DesktopOutgoingSnapshotTests` › DesktopOutgoingSnapshotTests
 
 ## D4 Crash recovery
 - **D4.1** The journal `~/Library/Application Support/Switchboard/desktop-swap-journal.json` (0600) names the backup,
@@ -67,7 +87,8 @@ any failure that follows its quit, except `restoreFailed` (the folder is half re
 - **D4.2** At launch, a journal left behind means Switchboard stopped mid-operation. With Claude not running, and Claude's data
   folder and the backup folder passing D1.3: temp copies are removed, any login item not from before the operation (one copied in, or a
   login signed in to since) moves into the backup's `displaced/` folder, the backup's items move back, the Desktop active account set back to the journal's
-  (cleared when it had none), a `restored` event stored, and the journal removed. With Claude running, nothing is
+  (cleared when it had none), a `restored` event stored, and the journal removed; an outgoing save the backup records
+  (D2.4) is undone first, so the outgoing account's snapshot and previous copy are as before the operation. With Claude running, nothing is
   written and the journal stays for the next launch. A journal or backup manifest that doesn't parse, a journal
   naming an account or backup that isn't a plain name, or anything but a plain file at the journal's path, is left
   in place and reported, never acted on. → `Providers/DesktopRecoveryTests` › DesktopRecoveryTests

@@ -71,7 +71,7 @@ import Testing
         try await harness.standardSetup()
         let folder = harness.home.root.appSupportDir
         await harness.provider.setOnStep { step in
-            if step == .activeSaved {
+            if step == .outgoingSaved {
                 try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
             }
         }

@@ -29,3 +29,5 @@ One line per defect: what it looks like, then the severity.
 - A confirmation dialog whose `isPresented` setter cancels the pending action loses it: SwiftUI closes the dialog before the button's Task runs; pass the action with the question. High.
 
 - A rule that every refusal says why is kept on the main path only; an early return (launch failed, already busy, store unreadable) drops the action silently. High.
+- A step that changes kept data (an account's saved login) runs before the operation is known to succeed, so every later failure or kill has to undo it; make it the last step. High.
+- A multi-rename change records nothing durable before its first rename, so recovery guesses how far it got from what is on disk and the guess is wrong in some state (no snapshot, an older copy present); write a record naming every temp name first, delete nothing until the operation commits, and make the undo rerunnable. High.
