@@ -57,6 +57,8 @@ enum DesktopRecovery: Equatable, Sendable {
     case waitingForClaude
     /// The journal or its backup couldn't be read; left in place.
     case unreadable
+    /// A Desktop operation is running; nothing was touched.
+    case busy
 }
 
 /// The one place Claude Desktop's login is switched, saved or cleared (SPEC §4b, contract D3).
@@ -320,6 +322,9 @@ actor DesktopProvider {
 extension DesktopProvider {
     /// Finishes an operation a previous run left half done (D4.2).
     func recoverInterruptedOperation() async -> DesktopRecovery {
+        guard !busy else { return .busy }
+        busy = true
+        defer { busy = false }
         guard files.hasJournal else {
             files.sweepOutgoingLeftovers()
             return .nothing

@@ -11,7 +11,12 @@ public struct AppDependencies: Sendable {
     public var environment: [String: String]
     public var keychain: any KeychainClient
     public var orcaCandidates: [URL]
+    /// Runs `orca`, and `claude --version` for the doctor; a cancelled call stops its process (SIGTERM).
     public var orcaRunner: any ProcessRunner
+    /// Where the doctor looks for `claude`, in order (contract DR2.2); empty finds none.
+    public var claudeCandidates: [URL] = []
+    /// How long `claude --version` may take before the doctor stops it (contract DR2.2).
+    public var claudeVersionTimeout = Duration.seconds(10)
     /// The HTTP client for a proxy URL (nil: direct).
     public var makeHTTPClient: @Sendable (URL?) -> any HTTPClient
     public var clock: any WallClock
@@ -58,7 +63,7 @@ public struct AppDependencies: Sendable {
                             desktopApp: any DesktopAppControlling) -> AppDependencies {
         let root = FileSystemRoot.currentUser()
         let runner = SystemProcessRunner()
-        return AppDependencies(
+        var dependencies = AppDependencies(
             root: root, environment: ProcessInfo.processInfo.environment, keychain: SystemKeychainClient(),
             orcaCandidates: BackendResolver.defaultCandidates(root: root), orcaRunner: TerminatingProcessRunner(),
             makeHTTPClient: { ProxyHTTPClient.client(proxy: $0) }, clock: SystemClock(),
@@ -66,6 +71,10 @@ public struct AppDependencies: Sendable {
             terminals: AppleScriptTerminalController(runner: runner), workspace: FinderSessionsWorkspace(),
             notifier: notifier, loginItem: loginItem, desktopApp: desktopApp,
             logSink: nil, timeZone: .current)
+        dependencies.claudeCandidates = [".claude/local/claude", ".local/bin/claude"]
+            .map { root.home.appendingPathComponent($0) }
+            + ["/opt/homebrew/bin/claude", "/usr/local/bin/claude"].map { URL(fileURLWithPath: $0) }
+        return dependencies
     }
 
     func log(_ category: String) -> AppLog {

@@ -55,6 +55,15 @@ public final class AppModel {
     public internal(set) var desktopConfirmation: DesktopConfirmation?
     /// A Desktop operation is under way; every Desktop control waits for it.
     public internal(set) var isDesktopBusy = false
+    /// Settings › Doctor's rows, from the last run (contract DR1.1).
+    public internal(set) var doctorChecks: [DoctorCheck] = []
+    /// `Last run HH:mm`; nil before the first run.
+    public internal(set) var doctorRanAt: String?
+    public internal(set) var isDoctorRunning = false
+    /// The doctor run or fix under way; the next one waits for it.
+    @ObservationIgnored var doctorTask: Task<Void, Never>?
+    /// A `claude --version` the doctor stopped waiting for hasn't exited yet; none is started meanwhile.
+    @ObservationIgnored var claudeVersionRunning = false
 
     let deps: AppDependencies
     let log: AppLog

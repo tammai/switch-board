@@ -67,13 +67,15 @@ final class AppHarness {
             orca = nil
         }
         let http = self.http
-        let dependencies = AppDependencies(
+        var dependencies = AppDependencies(
             root: home.root, environment: ["USER": "someone"], keychain: keychain, orcaCandidates: candidates,
             orcaRunner: TerminatingProcessRunner(), makeHTTPClient: { _ in http }, clock: clock, scanner: scanner,
             signaller: signaller, terminals: terminals, workspace: workspace, notifier: notifier,
             loginItem: loginItem, desktopApp: desktopApp,
             logSink: { [logs] level, text in logs.log.info("\(level) \(text)") },
             timeZone: TimeZone(identifier: "UTC")!)
+        dependencies.claudeCandidates = [home.root.home.appendingPathComponent(".local/bin/claude")]
+        dependencies.claudeVersionTimeout = .seconds(2)
         model = AppModel(dependencies: dependencies)
         if mode != .absent { try setOrca(running: mode == .running) }
     }

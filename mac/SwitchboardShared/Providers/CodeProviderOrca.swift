@@ -157,6 +157,13 @@ extension CodeProvider {
     }
 }
 
+/// The pointer against the stored Code active account, as the repair sees it (contract K1.9, DR2.4).
+enum PointerHealth: Sendable, Equatable {
+    case follows(String), differs(String), noUsableProfile(String)
+    /// The store couldn't be read.
+    case unknown
+}
+
 // Pointer repair (contract K1.9) and Orca syncs inside the provider's queue (K1.6).
 extension CodeProvider {
     /// The pointer follows the stored active state; an account without a usable profile leaves it as it is.
@@ -174,25 +181,14 @@ extension CodeProvider {
             }
         }
         guard let state = try? await vault.activeState(.code) else { return true }
-        var configDir: URL?
-        if state.accountId != Account.systemId {
-            guard let account = try? await vault.account(id: state.accountId), !account.removedInOrca,
-                  let profile = try? await vault.codeProfile(accountId: account.id),
-                  Self.isFolder(profile.configDir) else {
-                logOnce("repair:\(state.accountId)",
-                        "Code pointer: the active account \(state.accountId) has no usable profile; pointer left")
-                return true
-            }
-            configDir = URL(fileURLWithPath: profile.configDir)
-            resolvedLogOnce("repair:\(state.accountId)")
+        guard let target = (try? await pointerTarget(for: state)) ?? nil else {
+            logOnce("repair:\(state.accountId)",
+                    "Code pointer: the active account \(state.accountId) has no usable profile; pointer left")
+            return true
         }
-        let wanted = configDir?.standardizedFileURL.path ?? ""
-        let current: String? = switch pointer.read() {
-        case .systemDefault: ""
-        case .profile(let url): url.path
-        case .invalid: nil
-        }
-        guard current != wanted else { return true }
+        let configDir = target
+        if state.accountId != Account.systemId { resolvedLogOnce("repair:\(state.accountId)") }
+        guard !pointerMatches(configDir) else { return true }
         do {
             try pointer.write(configDir: configDir)
             resolvedLogOnce("repair-write:\(state.accountId)")
@@ -220,6 +216,48 @@ extension CodeProvider {
             configDir = URL(fileURLWithPath: profile.configDir)
         }
         return CodeSwitchOutcome(accountId: accountId, configDir: configDir, changedBy: .orca, succeeded: true)
+    }
+
+    /// The pointer target K1.9 wants for `state`: `.some(nil)` is System default, nil an account without a usable
+    /// profile.
+    /// A store that can't be read throws.
+    func pointerTarget(for state: ActiveState) async throws -> URL?? {
+        guard state.accountId != Account.systemId else { return .some(nil) }
+        guard let account = try await vault.account(id: state.accountId), !account.removedInOrca,
+              let profile = try await vault.codeProfile(accountId: account.id), Self.isFolder(profile.configDir)
+        else { return nil }
+        return .some(URL(fileURLWithPath: profile.configDir))
+    }
+
+    /// Whether the pointer names `configDir` (nil: System default) as K1.9 compares it: the path as written.
+    func pointerMatches(_ configDir: URL?) -> Bool {
+        let wanted = configDir?.standardizedFileURL.path ?? ""
+        let current: String? = switch pointer.read() {
+        case .systemDefault: ""
+        case .profile(let url): url.path
+        case .invalid: nil
+        }
+        return current == wanted
+    }
+
+    /// What the repair would find now, without writing (contract DR2.4).
+    func pointerHealth() async -> PointerHealth {
+        if let owed = owedRollback { return .differs(owed.accountId) }
+        let stored: ActiveState?
+        do {
+            stored = try await vault.activeState(.code)
+        } catch {
+            return .unknown
+        }
+        guard let state = stored else { return .follows(Account.systemId) }
+        let found: URL??
+        do {
+            found = try await pointerTarget(for: state)
+        } catch {
+            return .unknown
+        }
+        guard let target = found else { return .noUsableProfile(state.accountId) }
+        return pointerMatches(target) ? .follows(state.accountId) : .differs(state.accountId)
     }
 
     static func isFolder(_ path: String) -> Bool {
