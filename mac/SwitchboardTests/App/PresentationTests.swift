@@ -63,7 +63,7 @@ import Testing
         #expect(row.statusText == nil)
         #expect(row.tint == .blue)
         #expect(row.accessibilityLabel
-                == "Work, Orca account, Max 5x, 72 percent of 5-hour limit, resets 11:00, active")
+                == "Work, Orca account, Max 5x, 72 percent of 5-hour limit, resets 11:00, active in Code")
     }
 
     @Test func statusTextsForMissingProfilesAndSignIn() {

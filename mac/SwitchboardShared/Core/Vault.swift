@@ -121,6 +121,11 @@ public actor Vault {
         try write(state) { try state.save($0) }
     }
 
+    /// Forgets the active account on a surface (a Desktop signed out by *Sign in another account*, D3.5).
+    func clearActiveState(_ surface: Surface) throws {
+        try write(surface.rawValue) { _ = try ActiveState.deleteOne($0, key: surface.rawValue) }
+    }
+
     // MARK: Usage
 
     /// Stores a usage reading (its payload texts redacted) and returns it with its id.

@@ -9,7 +9,8 @@
 | statusLine usage feed | `~/.switchboard/usage/<configDirHash>.json` | same under `%USERPROFILE%` |
 | Session registry (from hooks) | `~/.switchboard/sessions/<sessionId>.json` | same |
 | Claude Desktop snapshots | `…/Switchboard/desktop/<accountId>/` (0700) | user-only ACL |
-| Backups (Desktop + config edits) | `…/Switchboard/backups/<timestamp>/` (0700), keep 20 | same |
+| Backups (config edits) | `…/Switchboard/backups/<timestamp>/` (0700), keep 20 | same |
+| Backups (Desktop swaps) | `…/Switchboard/desktop-backups/<timestamp>/` (0700), keep 10; journal `…/Switchboard/desktop-swap-journal.json` | same |
 | Widget snapshot / switch request | App Group container | Widgets provider storage |
 
 Claude Code tokens are **not** stored by Switchboard; they stay in Claude's own Keychain items / `.credentials.json`. The SQLite DDL lives in `contract/schema.sql`.

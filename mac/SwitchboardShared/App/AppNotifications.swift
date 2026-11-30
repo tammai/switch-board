@@ -47,6 +47,20 @@ enum AppNotifications {
                         actionTitles: [:], payload: [:])
     }
 
+    static let desktopSwitchId = "desktop-switch"
+
+    /// D6.3: a Desktop switch that worked.
+    static func desktopSwitched(to label: String) -> AppNotification {
+        AppNotification(id: desktopSwitchId, title: "Claude Desktop switched to \(label)", body: "", actions: [],
+                        actionTitles: [:], payload: [:])
+    }
+
+    /// D6.3: a Desktop switch that failed.
+    static func desktopSwitchFailed(to label: String, error: String) -> AppNotification {
+        AppNotification(id: desktopSwitchId, title: "Couldn't switch Claude Desktop to \(label)", body: error,
+                        actions: [], actionTitles: [:], payload: [:])
+    }
+
     /// A3.3: *Ask each time*; `folders` are the running sessions' folder names.
     static func ask(to label: String, switchId: UUID, folders: [String], reloadVSCode: Bool) -> AppNotification {
         let count = folders.count

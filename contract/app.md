@@ -11,7 +11,7 @@ names its test (`mac/SwitchboardTests/App/<File>` › suite).
   sessions read. Only then are the switch observers (A2) subscribed and the loops started. → `LaunchSafetyTests`,
   `AppOrcaTests`
 - **A1.2** Launch installs no integration, writes nothing outside `~/Library/Application Support/Switchboard` and
-  `~/.switchboard`, calls no `orca account select`, reads no Keychain secret (U4.4) and sends no request. Each
+  `~/.switchboard` (except finishing an interrupted Desktop swap, `desktop.md` D4.2), calls no `orca account select`, reads no Keychain secret (U4.4) and sends no request. Each
   integration toggle shows its `status()`: off unless the user installed it. → `LaunchSafetyTests`
 - **A1.3** A Vault that can't be opened leaves the app running with the error shown in the popover, with *Quit*;
   nothing else runs. A later read or usage problem is shown in the popover and cleared when that step works again. → `LaunchSafetyTests`
@@ -65,7 +65,7 @@ names its test (`mac/SwitchboardTests/App/<File>` › suite).
   (a reset more than 24 h away adds the weekday), `unknown` without a figure, `NN % · as of HH:mm` when stale; level
   green below 60, orange 60–84, red from 85. Status text: `Profile missing — sign in again or remove`,
   `Sign in again` (`needs_sign_in`; `Sign in again in Orca` for an Orca account). Accessibility label:
-  `<label>, <owner> account, <plan>, NN percent of 5-hour limit, resets HH:mm, active`. → `PresentationTests`
+  `<label>, <owner> account, <plan>, NN percent of 5-hour limit, resets HH:mm, active in Code` (and `, active on Desktop`, D6.1). → `PresentationTests`
 - **A5.2** Menu bar icon: the active Code account's initials (System default: `S`), the 5-hour fraction of its
   latest reading (none without a figure), red only from 85 %, and the number of sessions in `needs_you`.
   → `PresentationTests`

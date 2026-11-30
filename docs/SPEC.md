@@ -34,7 +34,7 @@ Why this model: no writes to Claude's Keychain items, no token write-back race b
 **Tokens are never refreshed by Switchboard** *(Orca)* — Claude Code refreshes them when it runs. Stored `expiresAt` never decides validity alone.
 
 ## 4b. Claude Desktop
-Quit gracefully → snapshot current login files → restore the target snapshot → relaunch **[verify S4]**. Login items: Cookies, Local Storage, Session Storage, IndexedDB, WebStorage, login keys in `config.json`. Every Desktop swap is backed up and verified, with automatic restore on mismatch. Never use Claude's Log out (it revokes the saved login). Connectors must be linked per account. Orca doesn't manage Desktop, so this is always native.
+Quit gracefully → snapshot current login files → restore the target snapshot → relaunch **[verify S4]**. Login items: Cookies, Local Storage, Session Storage, IndexedDB, WebStorage, login keys in `config.json`. Every Desktop swap is backed up and verified, with automatic restore on mismatch. Never use Claude's Log out (it revokes the saved login). Connectors must be linked per account. Orca doesn't manage Desktop, so this is always native. Rules: `contract/desktop.md`.
 
 ## 4c. Orca first, native fallback (Claude Code)
 Orca uses the same profile-routing model, so the two fit together: when Orca owns an account, Switchboard's pointer simply points at **Orca's profile home** for it. Orca keeps the tokens; terminals, VS Code and Orca agents share one config dir and one history.

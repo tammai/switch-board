@@ -99,6 +99,10 @@ public struct AccountRow: Sendable, Identifiable, Equatable {
     public var accessibilityLabel: String
     /// *Switch Code* is offered: not while the profile folder is missing (contract K1.1 would refuse it).
     public var canSwitch: Bool
+    /// The account Claude Desktop is signed in as (contract D6.1).
+    public var isDesktopActive = false
+    /// *Switch Desktop* is offered: a saved login that isn't the Desktop active one.
+    public var canSwitchDesktop = false
 
     // swiftlint:disable:next function_parameter_count
     static func make(account: Account, profileStatus: ProfileStatus?, usage: UsageSnapshot?, isActive: Bool,
@@ -118,7 +122,7 @@ public struct AccountRow: Sendable, Identifiable, Equatable {
         let plan = PlanText.display(account.plan)
         var spoken = [account.label, "\(owner) account"] + [plan].compactMap { $0 }
         spoken.append(spokenFiveHour(usage, now: now, timeZone: timeZone))
-        spoken += [statusText].compactMap { $0 } + (isActive ? ["active"] : [])
+        spoken += [statusText].compactMap { $0 } + (isActive ? ["active in Code"] : [])
         return AccountRow(id: account.id, label: account.label,
                           tint: account.owner == .system ? .gray : AccountTint(hex: account.color),
                           ownerText: owner, isSystem: account.owner == .system, isOrca: account.owner == .orca,
@@ -188,9 +192,18 @@ public struct ActivityRow: Sendable, Identifiable, Equatable {
     static func make(_ event: SwitchEvent, labels: [String: String], timeZone: TimeZone) -> ActivityRow {
         let from = event.fromAccountId.map { labels[$0] ?? $0 } ?? "—"
         let target = labels[event.toAccountId] ?? event.toAccountId
-        var text = "\(from) → \(target) · " + (event.via == .orca ? "via Orca" : "natively")
-        if event.result == .failed { text += " · failed: " + (event.error ?? "unknown error") }
-        return ActivityRow(id: event.id, text: text, succeeded: event.result != .failed,
+        var text = "\(from) → \(target)"
+        if event.surface == .desktop {
+            text = "Desktop: " + text
+        } else {
+            text += " · " + (event.via == .orca ? "via Orca" : "natively")
+        }
+        switch event.result {
+        case .succeeded: break
+        case .failed: text += " · failed: " + (event.error ?? "unknown error")
+        case .restored: text += " · put back"
+        }
+        return ActivityRow(id: event.id, text: text, succeeded: event.result == .succeeded,
                            time: TimeText.clock(event.occurredAt, timeZone: timeZone))
     }
 }

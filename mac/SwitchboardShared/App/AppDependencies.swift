@@ -22,6 +22,8 @@ public struct AppDependencies: Sendable {
     public var workspace: any SessionsWorkspace
     public var notifier: any AppNotifier
     public var loginItem: any LoginItemControlling
+    /// The Claude Desktop app, quit and opened around a Desktop switch.
+    public var desktopApp: any DesktopAppControlling
     /// Receives already-redacted log lines; nil logs to the system log.
     public var logSink: (@Sendable (LogLevel, String) -> Void)?
     public var timeZone: TimeZone
@@ -31,6 +33,7 @@ public struct AppDependencies: Sendable {
                 makeHTTPClient: @escaping @Sendable (URL?) -> any HTTPClient, clock: any WallClock,
                 scanner: any ProcessScanner, signaller: any ProcessSignaller, terminals: any TerminalController,
                 workspace: any SessionsWorkspace, notifier: any AppNotifier, loginItem: any LoginItemControlling,
+                desktopApp: any DesktopAppControlling,
                 logSink: (@Sendable (LogLevel, String) -> Void)?, timeZone: TimeZone) {
         self.root = root
         self.environment = environment
@@ -45,12 +48,14 @@ public struct AppDependencies: Sendable {
         self.workspace = workspace
         self.notifier = notifier
         self.loginItem = loginItem
+        self.desktopApp = desktopApp
         self.logSink = logSink
         self.timeZone = timeZone
     }
 
     /// The real machine: the signed-in user's home, the system Keychain (read only), `orca`, `ps` and AppleScript.
-    public static func live(notifier: any AppNotifier, loginItem: any LoginItemControlling) -> AppDependencies {
+    public static func live(notifier: any AppNotifier, loginItem: any LoginItemControlling,
+                            desktopApp: any DesktopAppControlling) -> AppDependencies {
         let root = FileSystemRoot.currentUser()
         let runner = SystemProcessRunner()
         return AppDependencies(
@@ -59,7 +64,7 @@ public struct AppDependencies: Sendable {
             makeHTTPClient: { ProxyHTTPClient.client(proxy: $0) }, clock: SystemClock(),
             scanner: PSProcessScanner(runner: runner), signaller: POSIXSignaller(),
             terminals: AppleScriptTerminalController(runner: runner), workspace: FinderSessionsWorkspace(),
-            notifier: notifier, loginItem: loginItem,
+            notifier: notifier, loginItem: loginItem, desktopApp: desktopApp,
             logSink: nil, timeZone: .current)
     }
 
@@ -95,6 +100,7 @@ final class AppServices: Sendable {
     let integrations: [any OptInIntegration]
     let vscode: VSCodeEnvIntegration
     let addAccount: AddAccountFlow
+    let desktop: DesktopProvider
 
     init(_ deps: AppDependencies) async throws {
         let root = deps.root
@@ -136,6 +142,8 @@ final class AppServices: Sendable {
                         SessionHooksIntegration(root: root, clock: deps.clock)]
         addAccount = AddAccountFlow(root: root, vault: vault, profiles: profiles,
                                     steps: TerminalSignInSteps(terminals: deps.terminals))
+        desktop = DesktopProvider(root: root, vault: vault, app: deps.desktopApp, clock: deps.clock,
+                                  log: deps.log("desktop"))
     }
 }
 
