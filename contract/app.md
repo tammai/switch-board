@@ -26,7 +26,8 @@ names its test (`mac/SwitchboardTests/App/<File>` › suite).
   (A3), posted only when no newer switch has happened since; then usage is refreshed. A failed outcome runs none of
   this; the switch call itself posts A3.2 for every failure or refusal. "Switched from" is the account of the
   previous outcome handled (at launch, the account active after the launch steps). The restarter's sessions are read
-  one at a time, in call order, so switches handled side by side classify in the order they happened. While a popover switch runs, another is refused. → `AppSwitchTests`, `AppVSCodeTests`, `AppReviewR1Tests`
+  one at a time, in call order, so switches handled side by side classify in the order they happened. While a switch runs (popover, notification or shortcut), another is refused; that refusal posts nothing from the
+  popover or a notification (the popover shows the switch running), and a shortcut says so (A7.3). → `AppSwitchTests`, `AppVSCodeTests`, `AppReviewR1Tests`, `AppShortcutReviewR1Tests`
 - **A2.2** Orca-origin outcomes (K1.7) run the same steps; their notification, the *Ask* question included, is
   posted only when *Notify when Orca switches* is on. With it off, an *Ask* is answered *Keep* at once. → `AppSwitchTests`
 
@@ -77,3 +78,21 @@ names its test (`mac/SwitchboardTests/App/<File>` › suite).
   the integration's `status()` again. Settings changes apply at once and are stored in the Vault one save at a time,
   each storing the settings as they are then, so changes made together are all kept; *Launch at login* goes
   through the injected `LoginItemControlling` and is stored only when that succeeds. → `AppSettingsTests`
+
+## A7 Global shortcuts
+- **A7.1** Eleven global shortcuts, in this order, each with a storage name (no dot) and an initial key with
+  Control-Option-Command: *Open Switchboard* `⌃⌥⌘C` (`openPopover`), *Open Sessions panel* `⌃⌥⌘S`
+  (`openSessionsPanel`), *Switch Code to account 1…9* `⌃⌥⌘1`…`⌃⌥⌘9` (`switchCode1`…`switchCode9`). Each can be
+  changed or cleared in Settings › Shortcuts and works at once; they are kept in the app's user defaults (no
+  secrets). → `GlobalShortcutListTests`
+- **A7.2** *Switch Code to account N* switches Claude Code to the N-th account row of A5.1 (System default is 1,
+  hidden accounts don't count), as read once the app has launched, with origin `shortcut` (K1.1); the switch is
+  otherwise the popover's (A2, A3: *On switch*, the summary notification, a failure notification). → `AppShortcutTests`
+- **A7.3** A shortcut that can't switch starts nothing, logs no event and says why, with notification id
+  `shortcut` (so it never replaces a switch summary): N beyond the listed accounts → `No account N` /
+  `Switchboard lists M accounts.` (`1 account.` for one); a switch already running → `Already switching` / `Wait for the switch to <label>
+  to finish.`; no rows because the store couldn't be read → `Couldn't switch to account N` / `Switchboard couldn't read its
+  accounts.`; launch failed → `Couldn't switch to account N` / the launch failure text.
+  → `AppShortcutTests`, `AppShortcutReviewR1Tests`
+- **A7.4** *Open Switchboard* opens the popover (closes it when open) and brings the app forward so its keys work;
+  *Open Sessions panel* opens the pop-out panel (D5). Neither changes anything else. → manual (AC-006)

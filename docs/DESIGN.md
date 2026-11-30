@@ -127,7 +127,7 @@ Layered icon built in **Icon Composer** with Default (light), Dark, Clear and Ti
 
 ## 12. Accessibility
 - VoiceOver labels on every icon-only control ("Pop out sessions dashboard", "Switch Code to Personal"); rows read as "Work, Orca account, Max 5x, 72 percent of 5-hour limit, resets 11:00, active".
-- Full keyboard: popover tabs ⌘1–5, panel ↑↓ ↩ ⌘M ⌫, Esc closes.
+- Full keyboard: popover tabs ⌘1–5, panel ↑↓ ↩ ⌘M ⌫, Esc closes. Global (changeable in Settings › Shortcuts): ⌃⌥⌘C popover, ⌃⌥⌘S Sessions panel, ⌃⌥⌘1–9 switch Code to account N.
 - All §3 settings honoured; no information carried by colour, transparency or motion alone.
 
 ## 13. QA matrix

@@ -22,6 +22,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 
 - [gotchas/foundation-decomposes-non-ascii-paths.md](gotchas/foundation-decomposes-non-ascii-paths.md) — file URLs and Process env return NFD text
 - [gotchas/shell-script-traps.md](gotchas/shell-script-traps.md) — fish string output and sh closed-stdin traps in hook scripts
+- [gotchas/new-test-files-need-xcodegen.md](gotchas/new-test-files-need-xcodegen.md) — run xcodegen after adding files; filtered runs on missing suites pass
 - [gotchas/swiftui-dialog-dismiss-runs-before-button-task.md](gotchas/swiftui-dialog-dismiss-runs-before-button-task.md) — dialog closes before its button task; pass the action
 
 ## Runbooks

@@ -28,3 +28,4 @@ One line per defect: what it looks like, then the severity.
 - A kept copy (snapshot) is replaced before its backup exists, so a failure after the swap leaves the old copy where the next sweep deletes it; make the backup first and undo the swap on failure. High.
 - A confirmation dialog whose `isPresented` setter cancels the pending action loses it: SwiftUI closes the dialog before the button's Task runs; pass the action with the question. High.
 
+- A rule that every refusal says why is kept on the main path only; an early return (launch failed, already busy, store unreadable) drops the action silently. High.
