@@ -35,7 +35,9 @@ names its test (`mac/SwitchboardTests/App/<File>` › suite).
 - **A3.1** Switch summary, id `switch` (a new one replaces the last): title `Switched to <label>`, then
   ` · N restarted`, ` · N still running (busy)`, ` · N still on <previous label>` for the counts that are not zero;
   body `Reload VS Code to use <label>` when the report asks for it, else empty. → `AppSwitchTests`
-- **A3.2** Failed switch, id `switch`: title `Couldn't switch to <label>`, body the error text. → `AppSwitchTests`
+- **A3.2** Failed switch, id `switch`: title `Couldn't switch to <label>`, body the error text; the popover shows
+  `Couldn't switch to <label>: <error>`, which the next successful Code switch clears. A successful switch clears no
+  other message (Desktop recovery, read or usage problems). → `AppSwitchTests`, `AppMessageTests`
 - **A3.3** *Ask each time*, id `ask`: title `Switched to <label>`, body `Restart N running sessions on <label>?`
   and the sessions' folder names; actions *Restart* and *Keep*, carrying the switch id; the answer goes to
   `SessionRestarter.answer(switchId:restart:)` and its report is posted as A3.1. With no session to restart, no

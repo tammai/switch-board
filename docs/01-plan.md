@@ -41,6 +41,7 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [x] Confirmation when a reply/task is running (asks whenever Claude runs: a running reply can't be detected; never looked at, the app was not launched)
 - [x] Fix: a switch keeps the outgoing account's previous snapshot in `desktop-previous/`, puts it back on failure or after a kill, and leaves it alone when no login items are live (`2026-11-30-s-desktop-outgoing-snapshot`)
 - [x] Fix: *Switch Anyway?* when a switch is refused for an unsaved Desktop login (after *Sign in another account*); the login is kept in the switch's backup (`2026-11-30-m-desktop-switch-anyway`)
+- [x] Fix: a Code switch no longer clears the popover's Desktop recovery message (`2026-11-30-s-code-switch-keeps-message`)
 - [!] Gate: first real Desktop swap
 
 ## Phase 3 — macOS widget

@@ -35,10 +35,11 @@ extension AppModel {
         defer { switchingAccountId = nil }
         do {
             try await services.provider.switchTo(accountId: accountId, origin: origin)
-            message = nil
+            // The popover line is shared: only this switch's own earlier failure is cleared (A3.2).
+            if message?.hasPrefix(Self.switchProblemPrefix) == true { message = nil }
         } catch {
             let text = Self.describe(switchError: error)
-            message = "Couldn't switch to \(label(accountId)): \(text)"
+            message = Self.switchProblemPrefix + "\(label(accountId)): \(text)"
             await deps.notifier.post(AppNotifications.switchFailed(to: label(accountId), error: text))
             await reload()
         }
@@ -152,6 +153,8 @@ extension AppModel {
         outcomeWaiters.removeAll { $0.count <= handledOutcomes }
         for waiter in ready { waiter.continuation.resume() }
     }
+
+    static let switchProblemPrefix = "Couldn't switch to "
 
     static func describe(switchError error: any Error) -> String {
         guard let error = error as? CodeSwitchError else { return "Something went wrong." }
