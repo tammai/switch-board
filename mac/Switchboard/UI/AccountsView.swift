@@ -52,9 +52,12 @@ struct AccountsView: View {
         .confirmationDialog(model.desktopConfirmation?.title ?? "", isPresented: confirmationShown,
                             presenting: model.desktopConfirmation) { question in
             // The question is passed in: closing the dialog clears the model's copy before the task runs.
-            Button(question.confirmTitle) { Task { await model.confirmDesktopAction(question) } }
-                .keyboardShortcut(.defaultAction)
+            Button(question.confirmTitle, role: question.confirmIsDefault ? nil : .destructive) {
+                Task { await model.confirmDesktopAction(question) }
+            }
+            .keyboardShortcut(question.confirmIsDefault ? .defaultAction : nil)
             Button("Cancel", role: .cancel) { model.cancelDesktopAction() }
+                .keyboardShortcut(question.confirmIsDefault ? nil : .defaultAction)
         } message: { question in
             Text(question.message)
         }

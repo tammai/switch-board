@@ -55,7 +55,8 @@ written, so that operation's backup can't be overwritten or pruned. → `Provide
   found running again just before the first write refuses as `claudeRunning`. Claude's Log out is never used.
   → `Providers/DesktopQuitTests` › DesktopQuitTests
 - **D3.2 Switch to B.** Needs B's snapshot (`ok`) and, when login items are present, a Desktop active account
-  (else `currentLoginNotSaved`). Steps: check shapes (D1.3, D2.2) → quit (D3.1) → create a backup and write the
+  (else `currentLoginNotSaved`), unless the caller keeps the unsaved login (`keepingUnsaved`, *Switch Anyway*, D6.2):
+  then it is moved into the switch's backup like any live login (D2.3) and nothing saves it as an account's. Steps: check shapes (D1.3, D2.2) → quit (D3.1) → create a backup and write the
   journal (D4.1) → move the live login items into the backup →
   copy B's items in (each to a temp name, then renamed; temp copies a kill left behind are removed first) → compare live items with B's snapshot byte for byte →
   store the Desktop active account B → save the moved items as the active account's snapshot (D2.4; with no login
@@ -65,7 +66,8 @@ removed after a finished switch is reported as `journalNotRemoved` (the next lau
 any failure that follows its quit, except `restoreFailed` (the folder is half restored). Stored: `switch_event`
   surface `desktop`, via `native`, result `ok`. Switching to the account already active does nothing.
   → `Providers/DesktopSwitchTests` › DesktopSwitchTests, `Providers/DesktopShapeTests` › DesktopUnsavedLoginTests,
-  `Providers/DesktopOutgoingSnapshotTests` › DesktopOutgoingSnapshotTests
+  `Providers/DesktopOutgoingSnapshotTests` › DesktopOutgoingSnapshotTests,
+  `Providers/DesktopSwitchAnywayTests` › DesktopSwitchAnywayTests
 - **D3.3 Auto-restore.** Any failure after the first move (a copy error, a mismatch on compare, the store refusing
   the active account) moves the copied-in items into the backup's `displaced/` folder (never deleted) and moves the
   backup's items back, the active account stays, and an outgoing save under way is undone (D2.4) before the journal is
@@ -104,7 +106,11 @@ any failure that follows its quit, except `restoreFailed` (the folder is half re
   control is disabled and a second request is dropped without a notification. → `App/AppDesktopTests` › AppDesktopTests
 - **D6.2** An operation refused with `needsConfirmation` becomes a pending confirmation the popover asks about
   (`Quit Claude?`); confirming runs the operation the question was asked about (carried with the question, so the dialog closing
-  first can't lose it), cancelling drops it. → AppDesktopTests
+  first can't lose it), cancelling drops it. A switch refused with `currentLoginNotSaved` becomes `Switch Anyway?`
+  (button `Switch Anyway`): the live login is one no saved account owns; save it first, or switch anyway and it is
+  kept only in a backup in `desktop-backups/` (the newest 10 are kept); Claude quits and opens as the account, and a
+  reply in progress stops. Its confirm button is destructive and Return cancels it. Confirming runs the switch with `keepingUnsaved` and allows the quit. → AppDesktopTests, `App/AppDesktopSwitchAnywayTests` ›
+  AppDesktopSwitchAnywayTests
 - **D6.3** Notification id `desktop-switch`: `Claude Desktop switched to <label>`, or `Couldn't switch Claude Desktop
   to <label>` with the error text. A successful switch clears an earlier Desktop
   message. Activity lists Desktop switches as `Desktop: <from> → <to>` (no "via"), a put-back one with ` · put back`

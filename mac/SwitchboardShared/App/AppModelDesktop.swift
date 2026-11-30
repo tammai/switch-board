@@ -5,6 +5,9 @@ public struct DesktopConfirmation: Sendable, Equatable {
     public var title: String
     public var message: String
     public var confirmTitle: String
+    /// Whether Return confirms; false when confirming moves a login no saved account owns: Return then cancels and
+    /// the confirm button is destructive (DESIGN.md).
+    public var confirmIsDefault = true
     /// What confirming runs; carried here so dismissing the dialog first can't lose it.
     let action: DesktopAction
 }
@@ -12,8 +15,20 @@ public struct DesktopConfirmation: Sendable, Equatable {
 /// A Desktop operation the user asked for.
 enum DesktopAction: Sendable, Equatable {
     case switchTo(String)
+    /// *Switch Anyway*: the switch, keeping a login no saved account owns in its backup (D3.2).
+    case switchKeepingUnsaved(String)
     case save(String)
     case signInAnother
+}
+
+extension DesktopAction {
+    /// The account a switch goes to; nil for other operations.
+    var switchTarget: String? {
+        switch self {
+        case .switchTo(let accountId), .switchKeepingUnsaved(let accountId): accountId
+        case .save, .signInAnother: nil
+        }
+    }
 }
 
 // Claude Desktop operations from the popover (contract D6).
@@ -74,8 +89,9 @@ extension AppModel {
         let desktop = services.desktop
         do {
             switch action {
-            case .switchTo(let accountId):
-                try await desktop.switchTo(accountId: accountId, confirmed: confirmed, origin: .switchboard)
+            case .switchTo(let accountId), .switchKeepingUnsaved(let accountId):
+                try await desktop.switchTo(accountId: accountId, confirmed: confirmed, origin: .switchboard,
+                                           keepingUnsaved: action == .switchKeepingUnsaved(accountId))
                 if message?.contains("Claude Desktop") == true { message = nil }
                 await deps.notifier.post(AppNotifications.desktopSwitched(to: label(accountId)))
             case .save(let accountId):
@@ -88,6 +104,9 @@ extension AppModel {
         } catch DesktopError.needsConfirmation {
             desktopConfirmation = confirmation(for: action)
             return
+        } catch DesktopError.currentLoginNotSaved where action.switchTarget != nil {
+            desktopConfirmation = switchAnyway(to: action.switchTarget ?? "")
+            return
         } catch {
             await report(error, of: action)
         }
@@ -99,7 +118,7 @@ extension AppModel {
         if case DesktopError.journalNotRemoved = error {
             // The switch itself worked; only its record remains (D3.2).
             message = text
-            if case .switchTo(let accountId) = action {
+            if let accountId = action.switchTarget {
                 var notification = AppNotifications.desktopSwitched(to: label(accountId))
                 notification.body = text
                 await deps.notifier.post(notification)
@@ -107,7 +126,7 @@ extension AppModel {
             return
         }
         switch action {
-        case .switchTo(let accountId):
+        case .switchTo(let accountId), .switchKeepingUnsaved(let accountId):
             await deps.notifier.post(AppNotifications.desktopSwitchFailed(to: label(accountId), error: text))
             message = "Couldn't switch Claude Desktop to \(label(accountId)): \(text)"
         case .save(let accountId):
@@ -120,7 +139,7 @@ extension AppModel {
     private func confirmation(for action: DesktopAction) -> DesktopConfirmation {
         let reply = " A reply in progress stops."
         return switch action {
-        case .switchTo(let accountId):
+        case .switchTo(let accountId), .switchKeepingUnsaved(let accountId):
             DesktopConfirmation(title: "Quit Claude?",
                                 message: "Claude will quit and reopen as \(label(accountId))." + reply,
                                 confirmTitle: "Quit and Switch", action: action)
@@ -135,6 +154,16 @@ extension AppModel {
                                     + "account. The current login is saved first." + reply,
                                 confirmTitle: "Quit and Continue", action: action)
         }
+    }
+
+    /// D6.2: the question for a switch refused because the live login isn't saved; confirming also allows the quit.
+    private func switchAnyway(to accountId: String) -> DesktopConfirmation {
+        DesktopConfirmation(title: "Switch Anyway?",
+                            message: "Claude Desktop holds a login no saved account owns. Switching keeps it only in a "
+                                + "backup in Switchboard's desktop-backups folder, where the newest 10 are kept. "
+                                + "Claude quits and opens as \(label(accountId)). A reply in progress stops.",
+                            confirmTitle: "Switch Anyway", confirmIsDefault: false,
+                            action: .switchKeepingUnsaved(accountId))
     }
 
     // swiftlint:disable:next cyclomatic_complexity
