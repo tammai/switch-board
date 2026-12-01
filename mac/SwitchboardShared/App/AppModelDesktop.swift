@@ -73,8 +73,10 @@ extension AppModel {
         case .restored:
             message = "A Claude Desktop switch was interrupted; the previous login was put back."
         case .waitingForClaude:
-            message = "A Claude Desktop switch was interrupted. Quit Claude and reopen Switchboard to put the "
-                + "previous login back."
+            message = "A Claude Desktop switch was interrupted. Quit Claude, then choose Fix in Settings › Doctor "
+                + "(or reopen Switchboard) to put the previous login back."
+        case .busy:
+            message = "Another Claude Desktop change is running; try again when it finishes."
         case .unreadable:
             message = "A Claude Desktop switch was interrupted and couldn't be undone; its backup is kept in "
                 + "Switchboard's desktop-backups folder."

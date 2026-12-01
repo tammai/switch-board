@@ -86,7 +86,8 @@ any failure that follows its quit, except `restoreFailed` (the folder is half re
 - **D4.1** The journal `~/Library/Application Support/Switchboard/desktop-swap-journal.json` (0600) names the backup,
   the Desktop active account before the operation and the target. It is written before the first move (refused when
   anything is already at its path, or a folder above it is a symlink) and removed last. → DesktopReviewR1Tests
-- **D4.2** At launch, a journal left behind means Switchboard stopped mid-operation. With Claude not running, and Claude's data
+- **D4.2** At launch (or from the doctor, DR3.2), a journal left behind means Switchboard stopped mid-operation. A
+  recovery asked for while a Desktop operation runs is refused (`busy`) and touches nothing. With Claude not running, and Claude's data
   folder and the backup folder passing D1.3: temp copies are removed, any login item not from before the operation (one copied in, or a
   login signed in to since) moves into the backup's `displaced/` folder, the backup's items move back, the Desktop active account set back to the journal's
   (cleared when it had none), a `restored` event stored, and the journal removed; an outgoing save the backup records

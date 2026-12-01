@@ -13,6 +13,8 @@ final class FakeDesktopApp: DesktopAppControlling, @unchecked Sendable {
     let onRunningCheck = LockedBox<(@Sendable () -> Void)?>(nil)
     /// When set, a quit request waits here until the test opens it.
     let quitGate = LockedBox<Gate?>(nil)
+    /// The installed version; nil: not installed.
+    let installedVersion = LockedBox<String?>(nil)
     private let calls = LockedBox<[Call]>([])
 
     var recordedCalls: [Call] { calls.value }
@@ -35,6 +37,8 @@ final class FakeDesktopApp: DesktopAppControlling, @unchecked Sendable {
         calls.mutate { $0.append(.open) }
         return true
     }
+
+    func version() async -> String? { installedVersion.value }
 }
 
 /// Holds callers until opened.

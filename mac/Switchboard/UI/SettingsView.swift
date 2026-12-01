@@ -66,6 +66,9 @@ struct SettingsView: View {
                         if shortcut != GlobalShortcut.all.last { Divider() }
                     }
                 }
+                section("Doctor") {
+                    DoctorView(model: model)
+                }
                 section("General") {
                     Toggle("Launch at login", isOn: Binding(
                         get: { model.settings.launchAtLogin },

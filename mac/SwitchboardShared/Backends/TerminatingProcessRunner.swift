@@ -1,6 +1,7 @@
 import Foundation
 
-/// Runs a process like `SystemProcessRunner`, and sends it SIGTERM (nothing harder) when its task is cancelled.
+/// Runs a process like `SystemProcessRunner` (`orca`, and the doctor's `claude --version`), and sends it SIGTERM
+/// (nothing harder) when its task is cancelled.
 /// It returns once the process has exited and its output has ended, or 1 s after the exit if something it started
 /// (say, an app it launched) keeps the pipes open. Lives here because only `orca` calls need this so far
 /// (contract B2.1); it belongs in Core once another caller does.

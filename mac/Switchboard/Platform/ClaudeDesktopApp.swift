@@ -29,6 +29,15 @@ struct ClaudeDesktopApp: DesktopAppControlling {
         }
     }
 
+    func version() async -> String? {
+        await MainActor.run {
+            NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.bundleIdentifier)
+                // Read fresh each time: `Bundle` caches what it first read, so an update wouldn't show.
+                .flatMap { NSDictionary(contentsOf: $0.appendingPathComponent("Contents/Info.plist")) }
+                .flatMap { $0["CFBundleShortVersionString"] as? String }
+        }
+    }
+
     @MainActor private static func running() -> [NSRunningApplication] {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
     }

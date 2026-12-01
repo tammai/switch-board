@@ -8,4 +8,6 @@ public protocol DesktopAppControlling: Sendable {
     func requestQuit() async -> Bool
     /// Opens Claude; false when it couldn't be opened.
     func open() async -> Bool
+    /// The installed app's version; nil when Claude Desktop isn't installed (contract DR2.3).
+    func version() async -> String?
 }
