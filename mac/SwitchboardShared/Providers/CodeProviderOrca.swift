@@ -181,12 +181,18 @@ extension CodeProvider {
             }
         }
         guard let state = try? await vault.activeState(.code) else { return true }
-        guard let target = (try? await pointerTarget(for: state)) ?? nil else {
+        // `.some(nil)` is System default, a target; only nil (or a store error) means no usable profile.
+        let found: URL??
+        do {
+            found = try await pointerTarget(for: state)
+        } catch {
+            found = nil
+        }
+        guard let configDir = found else {
             logOnce("repair:\(state.accountId)",
                     "Code pointer: the active account \(state.accountId) has no usable profile; pointer left")
             return true
         }
-        let configDir = target
         if state.accountId != Account.systemId { resolvedLogOnce("repair:\(state.accountId)") }
         guard !pointerMatches(configDir) else { return true }
         do {

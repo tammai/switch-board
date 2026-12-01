@@ -48,6 +48,7 @@ Throwaway Swift scripts under `spikes/`, results in `log.md`. Several spikes now
 - [ ] Widget extension, App Group snapshot writer, small/medium/large, `SwitchAccountIntent`, privacy mode, snapshot tests
 
 ## Phase 4 — macOS polish
+- [x] Fix: the pointer repair follows System default again (found at the first launch; `2026-12-01-m-pointer-repair-system-default`)
 - [ ] Run the `DESIGN.md` §13 QA matrix; app icon in Icon Composer (Default/Dark/Clear/Tinted)
 - [x] Usage tab sparklines, Activity tab, launch at login (built in F8; never looked at, the app was not launched)
 - [x] Global shortcuts: ⌃⌥⌘C popover, ⌃⌥⌘S Sessions panel, ⌃⌥⌘1–9 switch Code, recorders in Settings (`KeyboardShortcuts` 3.1.0; contract A7; never pressed, the app was not launched)

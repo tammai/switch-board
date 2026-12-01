@@ -35,3 +35,4 @@ One line per defect: what it looks like, then the severity.
 - A second entry point to a guarded operation (a doctor's Fix calling launch recovery) skips the guard the first one has (busy flag, one-at-a-time), so it can run over an operation in progress. High.
 - A timeout built with a task group still waits for the slow child: the group doesn't return until every child ends, so a process that ignores SIGTERM holds the caller forever; race with a continuation resumed once. Medium.
 - Program output is cut to length before it is redacted, so a token split by the cut no longer looks like one and part of it is shown; sanitize and redact first, then cut. High.
+- A double optional (`T??`) whose `.some(nil)` means something (System default) is flattened with `try?` or `?? nil`, so that value reads as "none"; unwrap it with `do`/`catch` and test the `.some(nil)` case. High.
